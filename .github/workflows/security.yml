@@ -1,0 +1,19 @@
+name: Repository hygiene
+on: pull_request
+permissions:
+  contents: read
+concurrency:
+  group: hygiene-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  sensitive-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reject local secrets and runtime state
+        run: |
+          if git ls-files | grep -Ev '(^|/)\.env\.example$' | grep -Eq '(^|/)(\.env($|\.)|\.dev\.vars|\.wrangler/)'; then
+            exit 1
+          fi

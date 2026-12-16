@@ -1,0 +1,5 @@
+{
+  "entry": ["tests/pilot.ts", "tests/*.test.ts", "scripts/*.mjs"],
+  "project": ["src/**/*.{ts,tsx}", "worker/**/*.ts", "tests/**/*.ts", "scripts/*.mjs"],
+  "ignoreDependencies": ["wrangler"]
+}

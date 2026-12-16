@@ -1,0 +1,12 @@
+{
+  "name": "spartan-local-test",
+  "main": "pilot.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "pilot", "database_id": "00000000-0000-0000-0000-000000000001", "migrations_dir": "../migrations" }
+  ],
+  "durable_objects": { "bindings": [{ "name": "PILOT", "class_name": "Pilot" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pilot"] }]
+}
