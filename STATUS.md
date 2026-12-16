@@ -17,7 +17,11 @@ Rafael approved the [delivery plan](docs/IMPLEMENTATION_PLAN.md) on 2026-12-16 w
 
 Local milestone (issue #3, 2026-12-16). `bash scripts/gate.sh` passed with two API tests, typecheck, lint, Knip, Gitleaks, build, browser checks at 1440 and 390 px, and two isolated Wrangler starts. D1 returned one synthetic row after two writes and the Agent checkpoint survived restart. The UI keeps records only in memory. Costs and Free plan quotas remain unmeasured.
 
-Next action: P0.3 requires a confirmed fresh Cloudflare Free target and explicit deployment permission. No publication, live messaging, paid calls or real health data authorized. Verify automatic provisioning, migration retry, private bootstrap delivery, actual quotas and billing requirements before opening access.
+P0.3 local evidence (#9, 22d9815). bash scripts/persistence.sh passed with five local Worker starts. The test Worker refused readiness and writes without schema and after a broken upgrade. Repair and migration replay preserved one synthetic record and the agent checkpoint. This protection is confined to the test Worker. The UI still uses temporary data.
+
+Publication request (2026-12-16): “bota pra concluir logo todo o desenvolvimento até o final e deployar no servidor.” Destination unresolved. The production preflight blocked because .mavik/deploy-target.json is absent. Confirm the target before creating resources. The current verifier expects SSH, IPv4 and Coolify and needs a provider-specific check for Workers. No paid plan, paid calls, live messaging or real health data authorized.
+
+Next action: validate automatic provisioning, private bootstrap delivery, migrations, quotas and billing requirements on a confirmed fresh Cloudflare Free target before opening access. Do not mark P0.3 complete on local evidence alone.
 
 Update this file after each milestone with commit, commands, actual results and next task.
 

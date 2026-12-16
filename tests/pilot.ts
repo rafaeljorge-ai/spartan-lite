@@ -5,6 +5,7 @@ import { Hono } from 'hono'
 
 interface Env {
   RUN_ID: string
+  EXPECT_UPGRADE: string
   DB: D1Database
   PILOT: DurableObjectNamespace<Pilot>
 }
@@ -31,6 +32,18 @@ export class Pilot extends Agent<Env, { checkpoint: string }> {
 }
 
 const app = new Hono<{ Bindings: Env }>()
+app.get('/live', c => c.text(c.env.RUN_ID))
+app.use('*', async (c, next) => {
+  try {
+    await c.env.DB.prepare('SELECT id, name FROM exercise_catalog LIMIT 0').all()
+    if (c.env.EXPECT_UPGRADE === '1') {
+      await c.env.DB.prepare('SELECT id FROM upgrade_marker LIMIT 0').all()
+    }
+  } catch {
+    return c.json({ ready: false }, 503)
+  }
+  await next()
+})
 app.get('/ready', c => c.text(c.env.RUN_ID))
 app.post('/fixture', async c => {
   const agent = await getAgentByName(c.env.PILOT, 'local')
