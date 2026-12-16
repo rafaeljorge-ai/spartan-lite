@@ -33,3 +33,9 @@ https://developers.cloudflare.com/workers/framework-guides/web-apps/react/
 https://developers.cloudflare.com/agents/
 https://core.telegram.org/bots/api
 https://openrouter.ai/docs/
+
+## Resume protocol (including "Continue" / "Continue o projeto")
+When asked to continue, inspect git status, current branch and recent commits, then read README.md, docs/ and STATUS.md. Select the first incomplete P0 task, implement it, run relevant tests, and update STATUS.md with evidence, blockers and next action. Do not merely restate the plan. Preserve existing work. Do not claim a deploy or test passed without execution evidence. Ask only for unavoidable external authorization, credentials or material architectural decisions. Never request secrets in chat or commit them. Do not deploy paid resources or switch plans without explicit approval.
+
+## Zero-manual-infrastructure acceptance
+The release installer must provision D1 and Durable Objects bindings, apply versioned idempotent migrations automatically before readiness, and create per-instance secrets securely. Test fresh installation and upgrades with existing data. The user must never run SQL, Wrangler, npm or a terminal. If the platform cannot automate any required step, document the blocker and test a safe alternative; do not claim one-click installation. R2 remains optional until free activation is verified. The setup UI must report actual readiness, then ask only for owner authentication/recovery, OpenRouter key and optional Telegram token/link. Model selection is automatic. No mandatory email.
