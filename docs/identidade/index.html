@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spartan Lite | Identidade visual</title>
+  <link rel="icon" href="assets/icone-pwa.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="prancha.css">
+  <script src="prancha.js" defer></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="lockup" href="#inicio"><img src="assets/icone-pwa.svg" alt="" width="32" height="32">Spartan Lite</a>
+    <button class="theme" type="button" aria-pressed="false">Tema escuro</button>
+  </header>
+  <main class="wrap" id="inicio">
+    <section class="board" aria-labelledby="marca">
+      <div class="intro">
+        <p class="label">Identidade visual</p>
+        <div>
+          <h1 id="marca">Spartan<br>Lite<span aria-hidden="true">.</span></h1>
+          <p class="intro-copy">Treino, corrida e alimentação no seu ritmo.</p>
+        </div>
+      </div>
+      <div class="emblem">
+        <img src="assets/icone-pwa.svg" alt="Símbolo Spartan Lite, um S contínuo com um ponto acima" width="224" height="224">
+      </div>
+    </section>
+
+    <section class="system" aria-label="Paleta e tipografia">
+      <div class="palette">
+        <h2>Paleta</h2>
+        <ul class="swatches">
+          <li><i class="graphite"></i><span>Grafite</span><code>#111814</code></li>
+          <li><i class="mineral"></i><span>Verde mineral</span><code>#285B45</code></li>
+          <li><i class="leaf"></i><span>Verde claro</span><code>#C9EBCF</code></li>
+          <li><i class="stone"></i><span>Branco mineral</span><code>#F3F4EF</code></li>
+        </ul>
+      </div>
+      <div class="type">
+        <h2>Tipografia do sistema</h2>
+        <div class="sample" aria-hidden="true">Aa<span> 0123</span></div>
+        <p>Texto legível e números alinhados no histórico.</p>
+      </div>
+    </section>
+
+    <section class="application" aria-labelledby="aplicacao">
+      <div class="application-title">
+        <h2 id="aplicacao">A marca no painel</h2>
+        <p>Prévia com dados simulados</p>
+      </div>
+      <div class="app">
+        <header class="app-top">
+          <div class="lockup"><img src="assets/icone-pwa.svg" alt="" width="28" height="28">Spartan Lite</div>
+          <span class="app-date">Quarta, 16 de dezembro</span>
+        </header>
+        <div class="app-content">
+          <section class="next">
+            <p class="label">Hoje</p>
+            <h3>Treino de força</h3>
+            <p>Corpo inteiro · 5 exercícios</p>
+            <a class="primary" href="#treino">Ver treino <span aria-hidden="true">↗</span></a>
+          </section>
+          <section class="history" id="treino">
+            <h3>Primeiros exercícios</h3>
+            <dl>
+              <div><dt>Agachamento</dt><dd>3 × 8</dd></div>
+              <div><dt>Remada</dt><dd>3 × 10</dd></div>
+              <div><dt>Supino</dt><dd>3 × 8</dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
