@@ -1,0 +1,60 @@
+# Architecture — Modular Monolith, Workers-first
+
+## Boundaries
+```text
+React/Vite PWA --- HTTPS ---> Hono API (one Worker) <--- Telegram Bot webhook
+                                 |
+                            auth + policy
+                                 |
+                        Spartan Agent (Agents SDK)
+                       /       |           \
+                tools      knowledge      schedulers
+                /             |               \
+          D1/Drizzle      licensed docs   DO alarms/Cron
+           |                          \
+      domain records                  private R2 optional
+                                 |
+                      OpenRouter (user-funded BYOK)
+```
+Use Cloudflare Vite plugin Static Assets for the SPA/API in a single deployment; `workers.dev` URL is sufficient. Confirm Agents SDK compatibility and DO billing/limits on a new Free account.
+
+## Source of truth
+D1 relational records, migrations, audit and versioned plans:
+- `owners`, `sessions`, `recovery_codes`, `integration_links`, `encrypted_credentials`
+- `goals`, `assessments`, `plan_versions`, `exercise_catalog`, `workout_sessions`, `exercise_sets`
+- `running_sessions`, `food_entries`, `food_items`, `measurements`, `attachments`
+- `daily_checkins`, `coach_jobs`, `weekly_reports`, `audit_events`
+- Migrations and backups/export. No sensitive data in agent prompt logs by default.
+
+Durable Objects SQLite stores per-owner agent runtime state/checkpoints/alarms, not the only copy of clinical or workout records. Explicitly define consistency, retries and idempotency. There is one owner per installation.
+
+## Modules
+`identity`, `installation`, `integrations/openrouter`, `integrations/telegram`, `agent`, `onboarding`, `training`, `nutrition`, `running`, `assessment`, `health_education`, `recovery`, `coach`, `reporting`. Each has domain/service/storage/tool schema and tests; no premature microservices.
+
+## LLM routing (invisible to user)
+Use versioned allowlist from OpenRouter model catalogue with explicit caps and verified:
+- Tools / structured output: for training log and agent tools.
+- Vision and document support: only when necessary and with consent.
+- Provider data-retention policy and region: must be surfaced when health data is involved.
+- Pricing and token budgets: cap context, iterations, output; never silently upgrade cost.
+- On unavailable model/credit: pause AI features but allow manual data entry and export.
+No untested model ID should be permanently hardcoded as a universal default.
+
+## Telegram integration
+Required BotFather token is user-generated; server `getMe` verification; `setWebhook` with secret token; create expiring pairing code from authenticated PWA; reject unauthorized chat IDs; do not leak sensitive information in groups. Rich messages/widgets are optional progressive enhancements with plain-text fallback. Server validates Mini App initData if added.
+
+## Threats and mitigations
+First-run account theft: unpredictable bootstrap credential and atomic claim.
+Stolen BYOK key: AEAD server-side at rest with independent encryption secret; restrict outputs/logging.
+Prompt injection: treat messages, images, exam PDFs and model text as untrusted; every tool checks authorization/inputs.
+Webhook replay or spam: verify header, idempotency on update_id, rate limits.
+Health-data leakage: storage private, explicit consent before sending to AI, deletion/export, no maintainer telemetry.
+Unbounded costs: per-day budget, tools/timeouts, circuit breakers and provider pricing audit.
+Agent misinformation: clinical policy, evidence source and uncertainty, user approval for consequential adjustments.
+
+## Decision records
+ADR-001 Workers rather than Vercel for target one-account one-click install (pending POC).
+ADR-002 Cloudflare Agents SDK rather than Agno because TS/Workers native (pending runtime benchmarks).
+ADR-003 D1 + DO state; R2 optional only after no-payment Free activation tested.
+ADR-004 No mandatory email; recovery by independently verified recovery codes.
+ADR-005 PWA first; Telegram optional, shared backend.
