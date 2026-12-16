@@ -1,10 +1,15 @@
-# Product Requirements Document — Spartan Lite v0.1
+# Product Requirements Document — Spartan v0.2
 
 ## User
 Adult recreational exerciser with zero programming knowledge. One private instance per person; optional Telegram. Owner controls data and LLM spending.
 
 ## Core promise
-Install online, enter OpenRouter key, optionally link Telegram, then use an intelligent coach from a PWA. Hosting should remain within Free allowances **if technically possible**, not a guaranteed right or unlimited service.
+Spartan helps a person follow a coach-provided routine and record daily habits quickly from a phone. Spartan Lite is the free, practical tracker. Spartan Pro is a proposed subscription service with a personal AI coach and expanded analysis. Paid hosting, multi-user security, billing, and health-data operations belong to Pro and require a separate readiness gate.
+
+## Editions
+- **Spartan Lite**: free individual tracker. Today highlights the assigned workout, meals, and hydration. Quick taps record workout sets and daily habits. History, export, and delete remain available. Sleep is optional and appears only when the person chooses to track it. Lite must remain useful without AI or a paid plan.
+- **Spartan Pro**: paid subscription proposal. Includes the Lite tracker plus an AI coach grounded in the person's approved plan and saved history, natural-language questions and answers, weekly summaries, and reviewed adjustment proposals. The coach cannot silently rewrite a plan. Price, billing provider, hosted versus personal deployment, limits, and launch geography remain to be decided before implementation.
+- Keep the product architecture ready to gate Pro capabilities by entitlement, but do not ship fake subscription or AI states. Establish data ownership, export, cancellation, deletion, and degraded behavior before taking payment.
 
 ## No-choice defaults
 - No "economic/balanced/advanced" model screen.
@@ -14,14 +19,14 @@ Install online, enter OpenRouter key, optionally link Telegram, then use an inte
 - Friendly PT-BR copy and accessible error recovery; advanced diagnostics hidden behind an optional screen.
 
 ## Functional scope
-**P0 installation:** deploy, provision, claim owner, login/logout/recovery, OpenRouter validation, persistent agent tool, tests and logs.
+**P0 installation:** prove deployment, provision, claim owner, login/logout/recovery, and persistence. The existing self-hosted single-owner track remains an engineering proof until the product edition decision is accepted.
 **P0 Telegram optional:** user creates bot via BotFather (cannot bypass that human authorization), pastes token, system validates getMe and webhook, links owner with expiring code; optional PWA remains functional.
 **P1 onboarding:** goals, health screening, experience, availability, exercise preferences, limitations, consent; initial plan preview requiring user confirmation.
 **P1 training:** routines, load/reps/sets/RIR/attendance/pain; rest timers and progress, full history.
 **P1 nutrition:** meal text/photo input, approximate portions and macros, editing, day/week summaries; no nutritional prescription.
 **P2 running:** planned/effective pace, distance, duration, perceived effort, HR zones; conservative progression.
 **P2 physical assessment:** serial weight, waist, photos (front/side/back under controlled conditions), optional lab uploads, evidence summary with clinical limitations.
-**P2 coaching:** daily opt-in check-ins, missed-week prompts, weekly report, pattern hypotheses about time and performance, 4–6-week plan-review proposals.
+**P2 Pro coaching:** opt-in check-ins, weekly report, pattern hypotheses about routine and performance, and 4–6-week plan-review proposals. Each proposed change is reviewable, sourced to recorded data, and approved before applying.
 **P3 experience:** charts, PWA install, Mini App reuse of same frontend, exports/deletion.
 
 ## Healthcare boundary
@@ -44,3 +49,7 @@ Apache-2.0 intended, source distribution subject to full LICENSE and dependency 
 ## Rotina por toque (16/12/2026)
 
 Ao abrir o painel, a pessoa já encontra o treino planejado. Exercícios, séries, cargas e repetições vêm preenchidos. Marcar e desfazer uma série, registrar refeições e água, informar o sono e responder ao coach dispensam teclado. O coach deve perguntar, interpretar respostas e mostrar o próximo passo com base nos registros. A prévia usa regras locais, histórico e meta de água fictícios. Na versão integrada, metas precisam de origem explícita e confirmação da pessoa.
+
+## Direção Spartan / Lite e Pro (16/12/2026)
+
+Marca principal “Spartan”. “Lite” é o nome da edição gratuita, composto menor abaixo ou ao lado do nome. A tela Hoje prioriza treino, refeições e água em cartões acionáveis. Sono permanece opcional, recolhido em acompanhamento, para evitar disputar atenção com a rotina principal. A edição Pro apresenta benefícios e estado de assinatura com clareza, sem bloquear dados já registrados ou exportação quando a assinatura termina. A ficha completa da jornada e os critérios de aceite estão em [spec de produto e implementação](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md).

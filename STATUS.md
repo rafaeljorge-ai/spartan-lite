@@ -1,4 +1,4 @@
-# Spartan Lite — execution status
+# Spartan — execution status
 
 Last updated: 2026-12-16
 
@@ -15,9 +15,11 @@ Last updated: 2026-12-16
 
 Rafael approved the [delivery plan](docs/IMPLEMENTATION_PLAN.md) on 2026-12-16 with “DE ACORDO”. The prototype uses the proposed independent identity. Review the running experience before final UI implementation.
 
+Product direction update (2026-12-16). Drafted Spartan Lite as a useful free tracker and Spartan Pro as a proposed paid AI-coach subscription. See [product proposal](docs/superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). This expands the previously approved single-owner product decision. Awaiting review of the edition model, hosted service, and commercial scope before implementation. No payment integration, paid service, or customer data is deployed.
+
 Local milestone (issue #3, 2026-12-16). `bash scripts/gate.sh` passed with two API tests, typecheck, lint, Knip, Gitleaks, build, browser checks at 1440 and 390 px, and two isolated Wrangler starts. D1 returned one synthetic row after two writes and the Agent checkpoint survived restart. The UI keeps records only in memory. Costs and Free plan quotas remain unmeasured.
 
-Next action: P0.3 requires a confirmed fresh Cloudflare Free target and explicit deployment permission. No publication, live messaging, paid calls or real health data authorized. Verify automatic provisioning, migration retry, private bootstrap delivery, actual quotas and billing requirements before opening access.
+Next action: review the Lite/Pro proposal and decide the hosted Pro business model. Existing P0.3 Cloudflare proof remains a separate technical milestone. No publication, live messaging, payment, paid calls or real health data authorized. Verify provisioning, migration retry, bootstrap, quotas and payment/data contracts before opening access.
 
 Update this file after each milestone with commit, commands, actual results and next task.
 

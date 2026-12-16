@@ -43,6 +43,7 @@ No page asking whether the user wants an economical, balanced or advanced model.
 - [Architecture and data](docs/ARCHITECTURE.md)
 - [Installation and setup](docs/SETUP_WIZARD.md)
 - [Delivery plan and increment specs](docs/IMPLEMENTATION_PLAN.md)
+- [Spartan Lite and Pro product proposal](docs/superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md)
 - [Free-tier and risk register](docs/FREE_TIER.md)
 - [Acceptance and security gates](docs/ACCEPTANCE_TESTS.md)
 - [Codex execution instructions](AGENTS.md)

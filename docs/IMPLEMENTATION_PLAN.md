@@ -1,10 +1,14 @@
-# Spartan Lite | Plano de entrega e specs
+# Spartan | Plano técnico de entrega
 
 **Versão do plano** v0.1.0 · 16/12/2026 · aprovado em 16/12/2026.
 
 **Resultado** um adulto iniciante instala sua própria PWA, controla dados e gasto de IA e acompanha treino, corrida e alimentação. O assistente usa o histórico para apoiar rotinas e propor ajustes que o dono pode revisar.
 
 **Base** [Produto](PRD.md) · [Arquitetura](ARCHITECTURE.md) · [Instalação](SETUP_WIZARD.md) · [Aceite e evidências](ACCEPTANCE_TESTS.md) · [Estado atual](../STATUS.md).
+
+## Direção de produto proposta em 16/12/2026
+
+A solicitação de separar Spartan Lite gratuito e Spartan Pro por assinatura amplia a decisão de produto aprovada anteriormente, que tratava de uma instância pessoal. A [nova spec](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md) é a fonte da divisão de edições, experiência e etapas comerciais. Até haver aceite dessa proposta, as tarefas existentes abaixo descrevem apenas o histórico técnico aprovado. A cobrança, o serviço hospedado e dados de clientes não estão autorizados nem implementados. Reconciliar o roadmap antigo após a decisão de produto, sem iniciar trilha comercial por inferência.
 
 ## Fases e marcos
 
