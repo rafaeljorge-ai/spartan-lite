@@ -25,6 +25,16 @@
 | A19 | Simple novice onboarding | Zero help, friction report; target under 10 minutes after accounts/credits |
 | A20 | Prompt injection and unsafe advice | Malicious input, rejected tools, clinical escalation |
 
+| A21 | Isolated recovery drill | Restore synthetic D1 history, verify count and ownership, document recovery for agent state and attachments when present. PWA cache contains no health records |
+| A22 | Onboarding, versioned workout and history | Confirm first plan, log and resume workout, record a limitation and inspect prior plan versions |
+| A23 | Meal estimates and measurement history | Edit portion and macros before saving, log manually without AI, see weight and goal progress |
+| A24 | Running history and guidance | Save pace and effort, accept optional heart-rate input, show trend and flag unsafe requests |
+| A25 | Optional image and document privacy | Consent, capped cost, denied public access, retention and purge. Where disabled, demonstrate no upload or routing path |
+| A26 | Opt-in coaching and plan revision | Quiet hours, cancellation, duplicate suppression, incomplete data in report, approval and version history. Validate Mini App identity if shipped |
+| A27 | Public release readiness | P0 evidence current, acceptance for included features, license inventory, release notes, install instructions, privacy and no maintainer telemetry. Confirm target, authorization and rollback drill |
+
+Gate P0 uses A01 a A21 as mapped in the [delivery plan](IMPLEMENTATION_PLAN.md). A09 vision and attachment-specific evidence apply when those capabilities are enabled. A22 a A26 apply to the features included in the candidate. A27 is recorded before the public release.
+
 ## Stop-ship conditions
 - First visitor can become administrator without an installation-specific credential.
 - Secret or health record visible in web bundle, repository, logs or other chats.

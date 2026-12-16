@@ -13,6 +13,6 @@ Last updated: 2026-12-16
 - [ ] P0.7 Background jobs, PWA and upgrade tests
 - [ ] P0.8 Novice install test and deploy button
 
-Next action: implement P0.1; inspect repository first. No application code or runtime tests exist yet. Cloudflare account authorization and OpenRouter test credentials may be required later. No paid infrastructure allowed without explicit approval.
+Next action: review the [delivery plan and specs](docs/IMPLEMENTATION_PLAN.md) and the [visual direction](docs/identidade/index.html). With the plan approved, start P0.1 locally and validate the first-access prototype before implementing production UI. The visual specimen exists. Application code, runtime tests, target-verified Cloudflare deployment and real integration tests are pending. No paid infrastructure allowed without explicit approval.
 
 Update this file after each milestone with commit, commands, actual results and next task.

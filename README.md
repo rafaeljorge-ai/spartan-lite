@@ -38,7 +38,7 @@ No page asking whether the user wants an economical, balanced or advanced model.
 - [Product requirements](docs/PRD.md)
 - [Architecture and data](docs/ARCHITECTURE.md)
 - [Installation and setup](docs/SETUP_WIZARD.md)
-- [Implementation roadmap](docs/IMPLEMENTATION_PLAN.md)
+- [Delivery plan and increment specs](docs/IMPLEMENTATION_PLAN.md)
 - [Free-tier and risk register](docs/FREE_TIER.md)
 - [Acceptance and security gates](docs/ACCEPTANCE_TESTS.md)
 - [Codex execution instructions](AGENTS.md)
