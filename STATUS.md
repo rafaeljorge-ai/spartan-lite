@@ -21,6 +21,6 @@ Next action: P0.3 requires a confirmed fresh Cloudflare Free target and explicit
 
 Update this file after each milestone with commit, commands, actual results and next task.
 
-### Local verification, 2026-12-16
+### Prévia local v0.2.0
 
-Working snapshot of feat/local-pilot based on 2f89742, with concurrent edits. npm test passed 2 API tests. In a temporary copy, npm run build and node scripts/smoke.mjs (port 4187) passed setup, simulated exercise entry and API retry at 1440 and 390 px after refreshing the snapshot. An earlier run timed out on retry. bash scripts/persistence.sh returned one record and checkpoint saved after restart and migration replay in a separate test Worker. This does not prove persistence of dashboard entries or Free deployment. Recheck the final branch with scripts/gate.sh before integration.
+Rafael solicitou experimentar primeiro a rotina por toque. O painel inicial antecipa treino preenchido, refeições, água, sono e coach por regras com dados simulados. As marcações ficam em memória até recarregar. A configuração simulada continua acessível pelas configurações. Próxima validação de produto com Rafael no celular. P0.3 e integrações reais continuam pendentes.

@@ -1,6 +1,12 @@
 # Changelog
 
-## [Não lançado]
+## [0.2.0] (prévia local)
+
+### Novidades da rotina
+
+- Treino pronto para marcar série por série, refeições, hidratação, histórico de sono e respostas do coach simulado por toque.
+
+## [0.1.0] (prévia local)
 
 ### Adicionado
 
