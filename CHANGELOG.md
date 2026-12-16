@@ -4,6 +4,8 @@
 
 ### Novidades da rotina
 
+- Nova assinatura Spartan Lite e destaque em grafite para o coach.
+
 - Treino pronto para marcar série por série, refeições, hidratação, histórico de sono e respostas do coach simulado por toque.
 
 ## [0.1.0] (prévia local)

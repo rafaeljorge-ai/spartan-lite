@@ -39,8 +39,15 @@
 	padding: 8px 12px;
 }
 .rt-coach {
-	background: var(--sl-accent-soft);
-	border-radius: 20px;
+	--sl-action: #b5f686;
+ --sl-on-action: #111814;
+ --sl-surface: #285b45;
+ --sl-text-muted: #c5d5cc;
+ --sl-focus: #b5f686;
+ color: #f3f4ef;
+ background: linear-gradient(115deg, #111814 46%, #193627);
+ border: 1px solid #35443a;
+ border-radius: 20px;
 	padding: 24px;
 	margin-bottom: var(--rt-gap);
 }
@@ -75,7 +82,7 @@
 .rt-chips :where(button) {
 	min-height: 44px;
 	padding: 8px 12px;
-	border: 1px solid color-mix(in srgb, var(--sl-action) 20%, transparent);
+	border: 1px solid color-mix(in srgb, var(--sl-action) 48%, transparent);
 	border-radius: 30px;
 	background: transparent;
 	color: var(--sl-action);
