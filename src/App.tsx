@@ -111,7 +111,7 @@ export default function App() {
 					onClick={() => navigate("coach")}
 				>
 					<img src="/brand/icone.svg" alt="" width="36" height="36" />
-					<span>Spartan Lite</span>
+					<span>Spartan <small>Lite</small></span>
 				</button>
 				<div className="sidebar-body">
 					<p className="eyebrow nav-caption">SEU ESPAÇO</p>
