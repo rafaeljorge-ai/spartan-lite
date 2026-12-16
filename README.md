@@ -54,10 +54,13 @@ Official references:
 - https://core.telegram.org/bots/api
 
 ## Licensing
-Project intent: **Apache License 2.0**. Add the canonical full LICENSE text and verify third-party dependencies/assets before an open-source release. **Do not treat this README as the license itself.**
+Licensed under [Apache License 2.0](LICENSE). Verify third-party dependencies/assets before release.
 
 ## Privacy
 Public repository must contain **zero** private API keys, Telegram bot tokens, personal health histories, progress photos, exam results, or production dumps. Use synthetic fixture data only.
 
 ## First deliverable
 One fresh-account Cloudflare deployment which survives restart, supports protected owner login and recovery, calls OpenRouter, uses a real agent tool to save and retrieve data, and (optionally) sends/receives Telegram messages. Record exact costs, CPU usage, quota behavior, setup friction and failures. **No claim of success before tests.**
+
+## Continue development
+Open this repository in Codex and say `Continue`. Follow [AGENTS.md](AGENTS.md) and [STATUS.md](STATUS.md).
