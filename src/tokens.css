@@ -1,0 +1,44 @@
+:root,
+[data-theme="light"] {
+	color-scheme: light;
+	--sl-canvas: #f3f4ef;
+	--sl-surface: #ffffff;
+	--sl-text: #152019;
+	--sl-text-muted: #536257;
+	--sl-border: #d9ded6;
+	--sl-edge: #76857b;
+	--sl-action: #285b45;
+	--sl-on-action: #ffffff;
+	--sl-accent-soft: #deede0;
+	--sl-success: #286146;
+	--sl-warning: #754b12;
+	--sl-error: #a1383c;
+	--sl-font:
+		system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--sl-type-label: 0.875rem;
+	--sl-type-body: 1rem;
+	--sl-type-title: 1.25rem;
+	--sl-type-page: 1.75rem;
+	--sl-type-display: 2.5rem;
+	--sl-space: 0.25rem;
+	--sl-radius-control: 0.75rem;
+	--sl-radius-panel: 1.25rem;
+	--sl-target: 2.75rem;
+	--sl-focus: var(--sl-action);
+}
+
+[data-theme="dark"] {
+	color-scheme: dark;
+	--sl-canvas: #111814;
+	--sl-surface: #1b2520;
+	--sl-text: #f1f5ee;
+	--sl-text-muted: #b2c1b6;
+	--sl-border: #35443a;
+	--sl-edge: #83958a;
+	--sl-action: #c9ebcf;
+	--sl-on-action: #152019;
+	--sl-accent-soft: #294737;
+	--sl-success: #a2d8af;
+	--sl-warning: #efc27a;
+	--sl-error: #ffaeb0;
+}

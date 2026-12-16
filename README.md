@@ -5,7 +5,11 @@
 ## Mission
 A complete beginner should be able to deploy their own personal training, running and nutrition assistant without a VPS, custom domain, terminal, paid infrastructure plan, or knowledge of LLM models. The only intended variable expense is the user's **OpenRouter** usage, subject to free-tier availability and technical validation.
 
-**Current status:** specifications only. There is **no working application, deploy button, installer, or proven free-tier end-to-end test yet**.
+## Local prototype
+
+Developers need Node 22.22 or compatible, npm and Gitleaks. Run `npm ci`, then `npm run dev` and open the local URL. Walk through the simulated setup and register a fictional exercise. Reload clears the browser-only example. Only the health endpoint is live. Owner authentication, installation and provider calls remain pending.
+
+For local verification install the test browser with `npx playwright install chromium --only-shell` and run `bash scripts/gate.sh`. This builds the prototype, checks the API and exercises the browser flow. A separate local-only Worker writes a fixed synthetic exercise twice to temporary D1, restarts and checks the row count and Agents SDK checkpoint. Its Wrangler configuration is for tests only. The Cloudflare Free installation still needs live validation.
 
 ## Locked product decisions
 - Repository: `rafaeljorge-ai/spartan-lite`. Architecture: **TypeScript modular monolith**.
