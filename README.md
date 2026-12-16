@@ -33,6 +33,8 @@ No page asking whether the user wants an economical, balanced or advanced model.
 - No medical diagnosis, no hormone or supplement prescriptions, no exact body-fat measurement from a photo, and no unsafe exercise recommendations.
 
 ## Documentation
+- [Visual identity and PWA assets](docs/identidade/README.md)
+- [Changelog](CHANGELOG.md)
 - [Product requirements](docs/PRD.md)
 - [Architecture and data](docs/ARCHITECTURE.md)
 - [Installation and setup](docs/SETUP_WIZARD.md)
