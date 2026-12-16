@@ -1,1 +1,63 @@
-# spartan-lite
+# Spartan Lite
+
+> Open-source, single-user, BYOK personal performance agent. **Planning / proof-of-concept stage. Not deployed or clinically validated.**
+
+## Mission
+A complete beginner should be able to deploy their own personal training, running and nutrition assistant without a VPS, custom domain, terminal, paid infrastructure plan, or knowledge of LLM models. The only intended variable expense is the user's **OpenRouter** usage, subject to free-tier availability and technical validation.
+
+**Current status:** specifications only. There is **no working application, deploy button, installer, or proven free-tier end-to-end test yet**.
+
+## Locked product decisions
+- Repository: `rafaeljorge-ai/spartan-lite`. Architecture: **TypeScript modular monolith**.
+- Host: **Cloudflare Workers Free**, with **React/Vite PWA and API in one deployment**.
+- Proposed stack: Hono, Cloudflare Agents SDK, Durable Objects SQLite, D1/Drizzle, optional private R2 (subject to account and billing requirements).
+- **OpenRouter only** initially. The person enters **one API key**. No model-selection UI: system-owned versioned routing by tool use, image support, availability, privacy and explicit spending cap.
+- Telegram Bot optional. It must not block web onboarding or workouts.
+- No mandatory email, Resend, Supabase, VPS, custom domain, Docker, Redis or background server.
+- One instance per owner; not multitenant. Not a production medical device.
+
+## User experience
+1. Visit landing page and click **Install Spartan Lite**.
+2. Sign in to/create Cloudflare account, authorize deployment and GitHub copy.
+3. Visit dedicated `*.workers.dev` URL, claim ownership **securely** and set passkey or password plus emergency recovery code.
+4. Paste an OpenRouter key (create at https://openrouter.ai/keys); validate once and display any cost before paid test calls.
+5. Optionally create a Telegram bot at https://t.me/BotFather, paste token, validate, configure secure webhook and link owner with an expiring one-use code.
+6. Begin personal onboarding in the PWA (or Telegram when linked). Install the PWA on smartphone.
+
+No page asking whether the user wants an economical, balanced or advanced model.
+
+## Planned capabilities
+- Daily workout logging (exercises, sets, load, reps, RIR, pain, attendance), running (distance/pace/time/HR), nutrition (food via text/photo with editable estimates).
+- Personal goals, weight, waist, measurements, optional standardized photos, optional lab documents and longitudinal charts.
+- An evidence-grounded coach with durable structured history, versioned training plans, weekly reviews and opt-in reminders.
+- No medical diagnosis, no hormone or supplement prescriptions, no exact body-fat measurement from a photo, and no unsafe exercise recommendations.
+
+## Documentation
+- [Product requirements](docs/PRD.md)
+- [Architecture and data](docs/ARCHITECTURE.md)
+- [Installation and setup](docs/SETUP_WIZARD.md)
+- [Implementation roadmap](docs/IMPLEMENTATION_PLAN.md)
+- [Free-tier and risk register](docs/FREE_TIER.md)
+- [Acceptance and security gates](docs/ACCEPTANCE_TESTS.md)
+- [Codex execution instructions](AGENTS.md)
+- [Security policy (draft)](SECURITY.md)
+
+## Deployment
+**Do not add a 'Deploy to Cloudflare' badge until it works end-to-end on a fresh Cloudflare Free account.** Cloudflare supports deploy buttons and provisioning, but this specific project has not been implemented/tested.
+
+Official references:
+- https://developers.cloudflare.com/workers/platform/deploy-buttons/
+- https://developers.cloudflare.com/workers/framework-guides/web-apps/react/
+- https://developers.cloudflare.com/agents/platform/limits/
+- https://developers.cloudflare.com/workers/platform/limits/
+- https://openrouter.ai/docs/
+- https://core.telegram.org/bots/api
+
+## Licensing
+Project intent: **Apache License 2.0**. Add the canonical full LICENSE text and verify third-party dependencies/assets before an open-source release. **Do not treat this README as the license itself.**
+
+## Privacy
+Public repository must contain **zero** private API keys, Telegram bot tokens, personal health histories, progress photos, exam results, or production dumps. Use synthetic fixture data only.
+
+## First deliverable
+One fresh-account Cloudflare deployment which survives restart, supports protected owner login and recovery, calls OpenRouter, uses a real agent tool to save and retrieve data, and (optionally) sends/receives Telegram messages. Record exact costs, CPU usage, quota behavior, setup friction and failures. **No claim of success before tests.**
