@@ -1,6 +1,6 @@
 # Spartan Lite | Plano de entrega e specs
 
-**Versão do plano** v0.1.0 · 16/12/2026 · aguardando DE ACORDO.
+**Versão do plano** v0.1.0 · 16/12/2026 · aprovado em 16/12/2026.
 
 **Resultado** um adulto iniciante instala sua própria PWA, controla dados e gasto de IA e acompanha treino, corrida e alimentação. O assistente usa o histórico para apoiar rotinas e propor ajustes que o dono pode revisar.
 
@@ -45,6 +45,9 @@
 **Decisão de avanço** · Se a conta nova exigir plano pago, terminal, configuração manual de recursos ou abertura insegura do primeiro acesso, registrar evidência e parar a promessa de instalação. Avaliar alternativa compatível com as restrições. Mudança de arquitetura ou da promessa volta a Rafael.
 
 ## P1 | Registro e progresso no dia a dia
+
+Prévia de experiência antecipada a pedido de Rafael. Aceite visual em 390 e 1440 px com treino pronto, séries marcáveis, refeições, hidratação com saldo, tendência do sono e coach com respostas por toque. Simular em memória até a integração autenticada de P0. Avaliar estados vazios, conclusão, desfazer e atualização do resumo.
+
 
 | Fatia | Spec e demonstração | Aceite e dependência |
 |---|---|---|

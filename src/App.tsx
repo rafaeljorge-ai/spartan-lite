@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
 	ArrowLeft,
 	ArrowRight,
@@ -9,35 +9,28 @@ import {
 	House,
 	LockKeyhole,
 	Moon,
-	Plus,
+	Droplets,
+	Utensils,
 	RotateCw,
 	Settings2,
-	ShieldCheck,
 	Sun,
 	X,
 } from "lucide-react";
 import changelog from "../CHANGELOG.md?raw";
 
-type Screen = "inicio" | "treino" | "configuracao";
+import Routine from "./Routine";
 type Health =
 	| { state: "loading" }
 	| { state: "error" }
 	| { state: "ok"; version: string; build: string };
-type Entry = {
-	id: number;
-	exercise: string;
-	sets: number;
-	reps: number;
-	load: number;
-};
 const steps = ["Sua instância", "Acesso pessoal", "Seu assistente"];
-const icons = { inicio: House, treino: Dumbbell, configuracao: Settings2 };
-const navigation: { id: Screen; label: string }[] = [
-	{ id: "inicio", label: "Visão geral" },
-	{ id: "treino", label: "Meu treino" },
-	{ id: "configuracao", label: "Configurações" },
+const navigation = [
+	{ id: "coach", label: "Hoje", icon: House },
+	{ id: "treino", label: "Treino", icon: Dumbbell },
+	{ id: "refeicoes", label: "Refeições", icon: Utensils },
+	{ id: "agua", label: "Água", icon: Droplets },
+	{ id: "sono", label: "Sono", icon: Moon },
 ];
-
 function publicNotes(source: string) {
 	let internal = false;
 	return source
@@ -52,19 +45,15 @@ function publicNotes(source: string) {
 }
 
 export default function App() {
-	const [screen, setScreen] = useState<Screen>("inicio");
-	const [setup, setSetup] = useState(true);
+	const [screen, setScreen] = useState("coach");
+	const [setup, setSetup] = useState(false);
 	const [step, setStep] = useState(0);
 	const [dark, setDark] = useState(
 		() => window.matchMedia("(prefers-color-scheme: dark)").matches,
 	);
 	const [health, setHealth] = useState<Health>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
-	const [entries, setEntries] = useState<Entry[]>([]);
-	const [notice, setNotice] = useState("");
 	const releaseDialog = useRef<HTMLDialogElement>(null);
-	const exerciseDialog = useRef<HTMLDialogElement>(null);
-
 	useEffect(() => {
 		document.documentElement.dataset.theme = dark ? "dark" : "light";
 	}, [dark]);
@@ -105,59 +94,21 @@ export default function App() {
 		};
 	}, [attempt]);
 
-	function saveExercise(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const form = event.currentTarget;
-		const data = new FormData(form);
-		const exercise = String(data.get("exercise") ?? "").trim();
-		const sets = Number(data.get("sets"));
-		const reps = Number(data.get("reps"));
-		const load = Number(data.get("load"));
-		if (
-			!exercise ||
-			exercise.length > 80 ||
-			!Number.isInteger(sets) ||
-			sets < 1 ||
-			sets > 50 ||
-			!Number.isInteger(reps) ||
-			reps < 1 ||
-			reps > 100 ||
-			!Number.isFinite(load) ||
-			load < 0 ||
-			load > 500
-		)
-			return;
-		setEntries((current) => [
-			...current,
-			{ id: Date.now(), exercise, sets, reps, load },
-		]);
-		exerciseDialog.current?.close();
-		form.reset();
-		setNotice(
-			"Exercício adicionado à demonstração. Ao atualizar a página, ele será removido.",
-		);
-	}
-
-	function navigate(next: Screen) {
+	function navigate(next: string) {
 		setScreen(next);
 		setSetup(false);
-		setNotice("");
+		requestAnimationFrame(() => {
+			if (next === "coach" || next === "configuracao") window.scrollTo(0, 0);
+			else document.getElementById(next)?.scrollIntoView({ block: "start" });
+		});
 	}
-	const date = new Intl.DateTimeFormat("pt-BR", {
-		weekday: "long",
-		day: "numeric",
-		month: "long",
-	}).format(new Date());
-	const currentIcon = icons[screen];
-	const CurrentIcon = currentIcon;
-
 	return (
 		<div className="app-shell">
 			<aside className="sidebar">
 				<button
 					type="button"
 					className="brand"
-					onClick={() => navigate("inicio")}
+					onClick={() => navigate("coach")}
 				>
 					<img src="/brand/icone.svg" alt="" width="36" height="36" />
 					<span>Spartan Lite</span>
@@ -165,8 +116,7 @@ export default function App() {
 				<div className="sidebar-body">
 					<p className="eyebrow nav-caption">SEU ESPAÇO</p>
 					<nav aria-label="Navegação principal">
-						{navigation.map(({ id, label }) => {
-							const Icon = icons[id];
+						{navigation.map(({ id, label, icon: Icon }) => {
 							return (
 								<button
 									type="button"
@@ -182,15 +132,6 @@ export default function App() {
 							);
 						})}
 					</nav>
-					<div className="sidebar-note">
-						<ShieldCheck size={20} />
-						<p>
-							Seu ritmo.
-							<br />
-							<strong>Seu espaço pessoal.</strong>
-						</p>
-						<span>Uma instância, uma pessoa.</span>
-					</div>
 				</div>
 				<div className="sidebar-footer">
 					<span className="prototype-label">Prévia local</span>
@@ -209,13 +150,26 @@ export default function App() {
 			<div className="main-area">
 				<header className="topbar">
 					<span className="breadcrumb">
-						<CurrentIcon size={16} />
 						{setup
 							? "Primeiro acesso"
-							: navigation.find((item) => item.id === screen)?.label}
+							: screen === "configuracao"
+								? "Configurações"
+								: new Intl.DateTimeFormat("pt-BR", {
+										weekday: "long",
+										day: "numeric",
+										month: "long",
+									}).format(new Date())}
 					</span>
 					<div className="header-actions">
-						<span className="demo-pill">Demonstração</span>
+						<span className="demo-pill">Simulação</span>
+						<button
+							type="button"
+							className="icon-button"
+							aria-label="Configurações"
+							onClick={() => navigate("configuracao")}
+						>
+							<Settings2 size={19} />
+						</button>
 						<button
 							type="button"
 							className="icon-button"
@@ -310,7 +264,7 @@ export default function App() {
 									) : (
 										<>
 											<strong>Continue também sem IA</strong>
-											<span>O registro manual faz parte da experiência.</span>
+											<span>Marque séries e refeições com um toque.</span>
 											<span>
 												Telegram será opcional. Não há integração ativa nesta
 												prévia.
@@ -322,7 +276,7 @@ export default function App() {
 									type="button"
 									className="primary wide"
 									onClick={() =>
-										step < 2 ? setStep(step + 1) : setSetup(false)
+										step < 2 ? setStep(step + 1) : navigate("coach")
 									}
 								>
 									{step < 2 ? "Continuar demonstração" : "Explorar meu painel"}
@@ -391,154 +345,10 @@ export default function App() {
 								<span className="muted-tag">Em construção</span>
 							</div>
 						</section>
-					) : (
-						<section className="content-section">
-							<p className="eyebrow date-label">{date}</p>
-							<div className="page-heading">
-								<div>
-									<h1>{screen === "inicio" ? "Hoje" : "Meu treino"}</h1>
-									<p className="page-description">
-										{screen === "inicio"
-											? "Acompanhe os exercícios desta sessão."
-											: "Experimente registrar um exercício com dados fictícios."}
-									</p>
-								</div>
-							</div>
-							<div className="workspace-grid">
-								<div className="primary-column">
-									<article className="workout-hero panel">
-										<div className="hero-top">
-											<span className="eyebrow">
-												{screen === "inicio" ? "SEU TREINO" : "REGISTRO MANUAL"}
-											</span>
-											<Dumbbell size={25} />
-										</div>
-										<h2>
-											{entries.length
-												? "Treino em andamento"
-												: "Comece seu treino"}
-										</h2>
-										<p>
-											Informe o exercício, as séries, as repetições e a carga.
-										</p>
-										<button
-											type="button"
-											className="primary"
-											onClick={() => exerciseDialog.current?.showModal()}
-										>
-											<Plus size={18} />
-											Registrar exercício
-										</button>
-										<div className="hero-bottom">
-											<span className="small-dot" />
-											Sem plano de treino ativo
-											<span>Você está explorando uma prévia</span>
-										</div>
-									</article>
-									<section className="panel history-panel">
-										<div className="section-heading">
-											<h2>Registros desta sessão</h2>
-											<span className="count">{entries.length}</span>
-										</div>
-										{entries.length === 0 ? (
-											<div className="empty-state">
-												<div className="empty-icon">
-													<Dumbbell size={25} />
-												</div>
-												<h3>Seu histórico começa aqui.</h3>
-												<p>
-													Os exercícios que você adicionar aparecerão neste
-													espaço.
-												</p>
-												<button
-													type="button"
-													className="text-button"
-													onClick={() => exerciseDialog.current?.showModal()}
-												>
-													Adicionar primeiro exercício
-													<ArrowRight size={16} />
-												</button>
-											</div>
-										) : (
-											<ul className="entry-list">
-												{entries.map((entry) => (
-													<li key={entry.id}>
-														<span className="entry-icon">
-															<Dumbbell size={21} />
-														</span>
-														<div>
-															<strong>{entry.exercise}</strong>
-															<span>
-																{entry.sets} séries · {entry.reps} repetições ·{" "}
-																{entry.load.toLocaleString("pt-BR")} kg
-															</span>
-														</div>
-														<span className="entry-status">
-															<Check size={15} />
-															Na prévia
-														</span>
-													</li>
-												))}
-											</ul>
-										)}
-										<p className="history-note">
-											Dados temporários, mantidos apenas na memória desta
-											página. Atualizar a página apaga os registros.
-										</p>
-									</section>
-								</div>
-								<aside className="context-column">
-									<div className="panel session-card">
-										<p className="eyebrow">NESTA SESSÃO</p>
-										<div className="session-count">
-											{entries.length.toString().padStart(2, "0")}
-											<span>
-												{entries.length === 1
-													? "exercício registrado"
-													: "exercícios registrados"}
-											</span>
-										</div>
-										<div className="session-line">
-											<span>Séries no total</span>
-											<strong>
-												{entries.reduce((sum, entry) => sum + entry.sets, 0)}
-											</strong>
-										</div>
-									</div>
-									<div className="quiet-note">
-										<ShieldCheck size={22} />
-										<h3>Você no controle.</h3>
-										<p>
-											Esta prévia não envia seus registros para uma IA. Use
-											apenas exemplos fictícios.
-										</p>
-									</div>
-									<div className="coming-next">
-										<span className="eyebrow">NO HORIZONTE</span>
-										<h3>Uma visão mais completa.</h3>
-										<p>
-											Corrida, alimentação e evolução chegarão nas próximas
-											etapas.
-										</p>
-									</div>
-								</aside>
-							</div>
-						</section>
-					)}
-					{notice && (
-						<div className="notice" role="status">
-							<Check size={18} />
-							<span>{notice}</span>
-							<button
-								type="button"
-								className="icon-button"
-								aria-label="Fechar confirmação"
-								onClick={() => setNotice("")}
-							>
-								<X size={16} />
-							</button>
-						</div>
-					)}
+					) : null}
+					<div hidden={setup || screen === "configuracao"}>
+						<Routine />
+					</div>
 					<footer className="runtime-status">
 						<span className={`health-dot ${health.state}`} />
 						<span role="status">
@@ -565,82 +375,6 @@ export default function App() {
 				</main>
 			</div>
 
-			<dialog ref={exerciseDialog} aria-labelledby="exercise-title">
-				<form onSubmit={saveExercise}>
-					<div className="dialog-heading">
-						<div>
-							<p className="eyebrow">REGISTRO DE DEMONSTRAÇÃO</p>
-							<h2 id="exercise-title">Cada exercício conta.</h2>
-						</div>
-						<button
-							type="button"
-							className="icon-button"
-							aria-label="Fechar registro"
-							onClick={() => exerciseDialog.current?.close()}
-						>
-							<X size={21} />
-						</button>
-					</div>
-					<p className="dialog-description">
-						Use um exemplo fictício. O registro será apagado ao atualizar esta
-						página.
-					</p>
-					<label>
-						Exercício
-						<input
-							autoFocus
-							name="exercise"
-							required
-							maxLength={80}
-							placeholder="Ex.: agachamento livre"
-						/>
-					</label>
-					<div className="form-row">
-						<label>
-							Séries
-							<input
-								name="sets"
-								type="number"
-								min="1"
-								max="50"
-								defaultValue="3"
-								required
-							/>
-						</label>
-						<label>
-							Repetições
-							<input
-								name="reps"
-								type="number"
-								min="1"
-								max="100"
-								defaultValue="10"
-								required
-							/>
-						</label>
-						<label>
-							Carga (kg)
-							<input
-								name="load"
-								type="number"
-								min="0"
-								max="500"
-								step="0.5"
-								defaultValue="0"
-								required
-							/>
-						</label>
-					</div>
-					<p className="fine-print">
-						Informe 0 kg para um exercício sem carga externa. Esta tela registra
-						um exemplo, sem prescrever um treino.
-					</p>
-					<button className="primary wide" type="submit">
-						<Plus size={18} />
-						Adicionar à demonstração
-					</button>
-				</form>
-			</dialog>
 			<dialog
 				ref={releaseDialog}
 				className="release-dialog"

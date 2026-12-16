@@ -7,7 +7,7 @@ A complete beginner should be able to deploy their own personal training, runnin
 
 ## Local prototype
 
-Developers need Node 22.22 or compatible, npm and Gitleaks. Run `npm ci`, then `npm run dev` and open the local URL. Walk through the simulated setup and register a fictional exercise. Reload clears the browser-only example. Only the health endpoint is live. Owner authentication, installation and provider calls remain pending.
+Developers need Node 22.22 or compatible, npm and Gitleaks. Run `npm ci`, then `npm run dev` and open the local URL. Tap the prefilled sets, meals, water and sleep controls. The simulated coach reacts locally. The setup walkthrough is under Configurações. Reload clears the browser-only example. Only the health endpoint is live. Owner authentication, installation and provider calls remain pending.
 
 For local verification install the test browser with `npx playwright install chromium --only-shell` and run `bash scripts/gate.sh`. This builds the prototype, checks the API and exercises the browser flow. A separate local-only Worker writes a fixed synthetic exercise twice to temporary D1, restarts and checks the row count and Agents SDK checkpoint. Its Wrangler configuration is for tests only. The Cloudflare Free installation still needs live validation.
 

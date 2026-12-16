@@ -40,3 +40,7 @@ Tool-calling, structured historical state, grounded knowledge, event-triggered j
 
 ## Business and license
 Apache-2.0 intended, source distribution subject to full LICENSE and dependency audit. A publicly promoted service hosted by the developer is **not** the same as each person's self-hosted copy and may create separate infra, privacy and operating costs.
+
+## Rotina por toque (16/12/2026)
+
+Ao abrir o painel, a pessoa já encontra o treino planejado. Exercícios, séries, cargas e repetições vêm preenchidos. Marcar e desfazer uma série, registrar refeições e água, informar o sono e responder ao coach dispensam teclado. O coach deve perguntar, interpretar respostas e mostrar o próximo passo com base nos registros. A prévia usa regras locais, histórico e meta de água fictícios. Na versão integrada, metas precisam de origem explícita e confirmação da pessoa.
