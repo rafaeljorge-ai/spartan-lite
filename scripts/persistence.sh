@@ -90,3 +90,11 @@ stop_worker
 start_worker 1
 node tests/fixtures/accounts/check.mjs "$url" "$run_id" read
 stop_worker
+start_worker 1
+node tests/fixtures/accounts/budget.mjs "$url" "$run_id" write
+node tests/fixtures/accounts/coach.mjs "$url" "$run_id" write
+stop_worker
+start_worker 1
+node tests/fixtures/accounts/budget.mjs "$url" "$run_id" read
+node tests/fixtures/accounts/coach.mjs "$url" "$run_id" read
+stop_worker
