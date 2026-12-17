@@ -206,22 +206,39 @@
 }
 .rt-sets :where(button) {
 	scroll-margin-block: min(34vh, 260px);
-	min-height: 44px;
+	min-height: 64px;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	justify-content: center;
+	align-items: center;
+	padding: 6px 2px;
+	border: 1px solid var(--sl-border);
+	background: var(--sl-canvas);
+	color: var(--sl-text-muted);
+	font-weight: 600;
+	font-size: clamp(0.8125rem, 3.6vw, 0.9375rem);
+	border-radius: 12px;
+}
+.rt-sets :where(span) {
 	display: flex;
 	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	border: 0;
-	background: var(--sl-canvas);
-	border-radius: 10px;
-	font-size: 0.8125rem;
+	gap: 4px;
+}
+.rt-sets :where(small) {
+	font-weight: 500;
+	font-size: 0.75rem;
 }
 .rt-sets :where(button[aria-pressed="true"]) {
 	background: var(--sl-accent-soft);
-	border-color: transparent;
 	color: var(--sl-action);
+	border-color: transparent;
 }
-.rt-set-ring,
+.rt-sets :where(button[aria-current="step"]) {
+	background: var(--sl-action);
+	color: var(--sl-on-action);
+	border-color: transparent;
+}
 .rt-meal-ring {
 	width: 16px;
 	height: 16px;

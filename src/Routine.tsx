@@ -240,7 +240,7 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 							<span className="rt-tag">Exemplo A</span>
 						</div>
 						<p className="rt-training-instruction">
-							Toque em cada série para registrar.
+							Toque na série para concluir. Toque de novo para desfazer.
 						</p>
 						<div className="rt-exercises">
 							{exercises.map((exercise, index) => (
@@ -262,16 +262,18 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 													key={id}
 													id={"serie-" + id}
 													data-set={id}
-													aria-label={`${exercise.name}, série ${number}`}
+													aria-current={nextSet?.id === id ? "step" : undefined}
+													aria-label={`${done ? "Desfazer" : "Concluir"} série ${number}, ${exercise.name}`}
 													aria-pressed={done}
 													onClick={() => toggleSet(id)}
 												>
-													{done ? (
-														<Check size={16} />
-													) : (
-														<span className="rt-set-ring" />
+													<span>
+														{done && <Check size={17} aria-hidden="true" />}
+														Série {number}
+													</span>
+													{(done || nextSet?.id === id) && (
+														<small>{done ? "Desfazer" : "Concluir"}</small>
 													)}
-													Série {number}
 												</button>
 											);
 										})}
