@@ -2,6 +2,12 @@
 
 **Local prototype.** The approved product is a Cloudflare-hosted PWA with free Lite accounts and paid Pro subscriptions. No hosted service or live billing is available yet. Lite remains open source.
 
+## Free Lite rehearsal
+
+For developers, run `npm ci`, `npm run build` and `bash scripts/lite.sh --serve`. Open `http://localhost:8789/lite` on this Mac. Only use fictitious entries and a test passkey. This separate loopback Worker uses temporary D1 and deletes its local database when stopped. Remove the test passkey from the device afterwards. The regular development server only serves the demonstration below. No public signups or external integrations are enabled.
+
+The automated journey `bash scripts/lite.sh` uses virtual authenticators, checks reload and sign-in, recovers the account with a new key, rejects the old session, code and key, then confirms deletion of routine records. It does not test physical devices.
+
 ## Local prototype
 
 Developers need Node 22.22 or compatible, npm and Gitleaks. Run `npm ci`, then `npm run dev` and open the local URL. Tap the prefilled sets, meals, water and sleep controls. The simulated coach reacts locally. The setup walkthrough is under Configurações. Reload clears the browser-only example. Only the health endpoint is live. Owner authentication, installation and provider calls remain pending.

@@ -4,6 +4,12 @@
 
 [Plano aprovado](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Worker Hono com sessão validada antes de qualquer operação. D1 exige conta na chave e em toda consulta. Durable Objects por conta. Stripe recebe apenas referências comerciais. OpenRouter recebe contexto autorizado com limite de custo. Separar segredos e dados de teste e produção. Validar restauração isolada e revogação de sessões antes da abertura.
 
+### Lite local
+
+A entrada de teste `worker/lite.ts` exige localhost e origem configurada. O Worker padrão permanece separado. A instalação temporária aplica as migrations no D1 local antes de servir. WebAuthn exige verificação do usuário e chave detectável. O servidor persiste apenas a chave pública e metadados da credencial. Sessão de sete dias com cookie HttpOnly, Secure e Strict. Desafios aleatórios valem cinco minutos e são consumidos uma vez. A recuperação exige o código privado e uma nova chave verificada. A troca invalida sessões, credenciais e código anteriores em lote atômico.
+
+O servidor deriva a conta da sessão. Séries, refeições, água e sono ficam em D1 por conta, data e item. A exportação e a exclusão abrangem os registros da rotina. Excluir a conta inteira é um fluxo distinto ainda pendente. Acesso real requer origem estável, isolamento de ambientes, proteção contra abuso, limpeza de registros expirados, retenção definida e restauração ensaiada. Mudança de domínio pode exigir novas chaves de acesso.
+
 ### Roteamento de texto do Pro, versão 1
 
 O servidor valida a sessão e a assinatura, limita o contexto ao autorizado pela pessoa e exige consentimento para os dois modelos. Envia texto a `anthropic/claude-haiku-5.5`. Apenas HTTP 429, 502, 503 ou 504 permitem uma tentativa separada com `openai/gpt-6-luna`. Não repetir automaticamente após timeout local, recusa de segurança, crédito insuficiente, erro de autenticação ou formato inválido. Nenhuma ferramenta é executada pelo cliente de texto.
