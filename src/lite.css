@@ -1,33 +1,107 @@
 .lite-access {
 	min-height: 100svh;
+	max-width: none;
 	display: grid;
-	place-items: center;
-	padding: 20px;
-	background: linear-gradient(135deg, #111814, #193627);
-	color: var(--sl-text);
+	grid-template-columns: 52% 1fr;
+	padding: 0;
+	background: var(--sl-surface);
+}
+.access-art {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	background:
+		radial-gradient(ellipse at 80% 90%, #2b5a43, transparent 68%), #101d17;
+	color: #b5f686;
+}
+.lane-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	z-index: -1;
+}
+.access-mark {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 50%;
+	filter: brightness(0) invert(1);
+}
+.access-art .brand {
+	color: white;
+	margin: clamp(24px, 4vw, 60px);
+	font-size: 1.5rem;
+}
+.access-art .brand small {
+	color: #b5f686;
 }
 .lite-access .panel {
 	display: grid;
 	gap: 16px;
-	width: min(460px, 100%);
+	place-self: center;
+	width: min(100%, 490px);
 	min-width: 0;
-	padding: clamp(22px, 5vw, 42px);
-	background: var(--sl-surface);
+	padding: 40px;
+	box-shadow: none;
 }
-.lite-access .brand {
-	margin-bottom: 16px;
+.lite-access h1 {
+	font-size: clamp(2.25rem, 4vw, 3.5rem);
+	line-height: 1.02;
+	font-weight: 750;
 }
 .lite-access p {
 	color: var(--sl-text-muted);
+	line-height: 1.5;
 }
 .lite-access .fine-print {
-	font-size: 0.8rem;
+	font-size: 0.8125rem;
 	border-top: 1px solid var(--sl-border);
-	padding-top: 14px;
+	padding-top: 18px;
 }
 .lite-access button {
 	justify-content: center;
-	min-height: 44px;
+	min-height: 48px;
+}
+.lite-access .primary {
+	margin-top: 12px;
+	background: #b5f686;
+	color: #111814;
+	font-weight: 700;
+}
+.lite-access .primary:hover {
+	filter: brightness(0.95);
+}
+.lite-access .secondary {
+	border: 1px solid var(--sl-border);
+	background: transparent;
+}
+.lite-access .secondary:hover {
+	background: var(--sl-canvas);
+}
+@media (max-width: 760px) {
+	.lite-access {
+		grid-template-columns: 100%;
+		grid-template-rows: clamp(160px, 28svh, 290px) 1fr;
+	}
+	.lite-access .panel {
+		padding: 32px 24px;
+		gap: 12px;
+		align-self: start;
+	}
+	.access-art .brand {
+		margin: 16px 24px;
+		font-size: 1.125rem;
+	}
+	.access-mark {
+		left: 76%;
+		top: 58%;
+		width: min(36%, 165px);
+	}
+	.lane-art {
+		transform: translateX(20%) scale(1.5);
+	}
 }
 .lite-access code,
 .lite-access input {
@@ -42,4 +116,9 @@
 }
 .lite-access [role="alert"] {
 	color: var(--sl-error);
+}
+@media (max-width: 760px) {
+	.lane-art {
+		mask-image: linear-gradient(150deg, transparent 30%, black 60%);
+	}
 }

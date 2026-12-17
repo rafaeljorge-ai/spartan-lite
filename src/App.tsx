@@ -117,7 +117,6 @@ export default function App({ logout }: { logout?: () => void }) {
 					</span>
 				</button>
 				<div className="sidebar-body">
-					<p className="eyebrow nav-caption">SEU ESPAÇO</p>
 					<nav aria-label="Navegação principal">
 						{navigation.map(({ id, label, icon: Icon }) => {
 							return (
@@ -140,15 +139,6 @@ export default function App({ logout }: { logout?: () => void }) {
 					<span className="prototype-label">
 						{hosted ? "Lite gratuito" : "Prévia local"}
 					</span>
-					<button
-						type="button"
-						className="version"
-						onClick={() => releaseDialog.current?.showModal()}
-						aria-label="Abrir novidades da versão"
-					>
-						{health.state === "ok" ? `v${health.version}` : "Novidades"}
-						<ChevronRight size={14} />
-					</button>
 				</div>
 			</aside>
 
@@ -166,9 +156,6 @@ export default function App({ logout }: { logout?: () => void }) {
 									}).format(new Date())}
 					</span>
 					<div className="header-actions">
-						<span className="demo-pill">
-							{hosted ? "Lite gratuito" : "Simulação"}
-						</span>
 						<button
 							type="button"
 							className="icon-button"
@@ -396,6 +383,15 @@ export default function App({ logout }: { logout?: () => void }) {
 						{health.state === "ok" && (
 							<span className="build-label">Build {health.build}</span>
 						)}
+						<button
+							type="button"
+							className="version"
+							onClick={() => releaseDialog.current?.showModal()}
+							aria-label="Abrir novidades da versão"
+						>
+							{health.state === "ok" ? `v${health.version}` : "Novidades"}
+							<ChevronRight size={14} />
+						</button>
 					</footer>
 				</main>
 			</div>

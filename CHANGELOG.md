@@ -4,6 +4,8 @@
 
 ### Lite em teste local
 
+- Veja a próxima série no resumo do dia e vá direto a ela com o botão de treino.
+
 - Retome o treino com uma chave de acesso, recupere a conta e consulte, exporte ou apague os registros da rotina.
 
 ### Interno
