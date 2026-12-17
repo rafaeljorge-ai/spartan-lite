@@ -4,6 +4,12 @@
 
 [Plano aprovado](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Worker Hono com sessão validada antes de qualquer operação. D1 exige conta na chave e em toda consulta. Durable Objects por conta. Stripe recebe apenas referências comerciais. OpenRouter recebe contexto autorizado com limite de custo. Separar segredos e dados de teste e produção. Validar restauração isolada e revogação de sessões antes da abertura.
 
+### Roteamento de texto do Pro, versão 1
+
+O servidor valida a sessão e a assinatura, limita o contexto ao autorizado pela pessoa e exige consentimento para os dois modelos. Envia texto a `openai/gpt-6-luna`. Apenas HTTP 429, 502, 503 ou 504 permitem uma tentativa separada com `anthropic/claude-haiku-5.5`. Não repetir automaticamente após timeout local, recusa de segurança, crédito insuficiente, erro de autenticação ou formato inválido. Nenhuma ferramenta é executada pelo cliente de texto.
+
+Aplicar [restrições do OpenRouter](https://openrouter.ai/docs/guides/routing/provider-selection) para negar coleta, exigir retenção zero e limitar preços. Sem rota compatível, manter o modo manual. Reservar por conta e tentativa antes de transmitir, sem persistir conteúdo na contabilidade. Distinguir reserva conservadora do valor faturado. A janela e o teto comercial serão definidos após medir o uso. Medir também taxas adicionais e validar custo efetivo antes de ativar chamadas reais.
+
 ## Referência original para instalação independente
 
 ## Boundaries
