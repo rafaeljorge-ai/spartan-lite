@@ -13,6 +13,7 @@ import {
 	Utensils,
 } from "lucide-react";
 import "./routine.css";
+import { useDaily } from "./useDaily";
 
 const exercises = [
 	{
@@ -61,14 +62,34 @@ const questions: { id: Question; label: string }[] = [
 	{ id: "rotina", label: "O que falta registrar?" },
 ];
 
-export default function Routine() {
-	const [sets, setSets] = useState<string[]>([]);
+export default function Routine({ hosted = false }: { hosted?: boolean }) {
+	const daily = useDaily(hosted);
+	const [confirmDelete, setConfirmDelete] = useState(false);
+	const [demoSets, setSets] = useState<string[]>([]);
 	const [lastSets, setLastSets] = useState<string[][]>([]);
-	const [doneMeals, setDoneMeals] = useState<string[]>([]);
-	const [water, setWater] = useState<number[]>([]);
-	const [sleep, setSleep] = useState<number | null>(null);
+	const [demoMeals, setDoneMeals] = useState<string[]>([]);
+	const [demoWater, setWater] = useState<number[]>([]);
+	const [demoSleep, setSleep] = useState<number | null>(null);
 	const [energy, setEnergy] = useState<Energy | null>(null);
 	const [question, setQuestion] = useState<Question>("resumo");
+	const sets = hosted
+		? daily.current
+				.filter((r) => r.kind === "set" && r.value === 1)
+				.map((r) => r.item)
+		: demoSets;
+	const doneMeals = hosted
+		? daily.current
+				.filter((r) => r.kind === "meal" && r.value === 1)
+				.map((r) => r.item)
+		: demoMeals;
+	const waterRows = daily.current.filter(
+		(r) => r.kind === "water" && r.value > 0,
+	);
+	const water = hosted ? waterRows.map((r) => r.value) : demoWater;
+	const sleep = hosted
+		? (daily.current.find((r) => r.kind === "sleep")?.value ?? null)
+		: demoSleep;
+	const sleepHours = hosted && sleep !== null ? sleep / 60 : sleep;
 	const totalWater = water.reduce((sum, amount) => sum + amount, 0);
 	const waterGoal = 2000;
 	const progress = Math.round((sets.length / 9) * 100);
@@ -88,6 +109,10 @@ export default function Routine() {
 					: `O treino de exemplo tem 3 exercícios. Faltam ${9 - sets.length} séries para marcar. ${sleep !== null && sleep < historicalAverage ? "Seu registro de sono ficou abaixo da média simulada. Esta prévia não adapta cargas ou prescreve treino." : "As cargas são fictícias e não foram personalizadas para você."}`
 				: `${doneMeals.length < 4 ? `Faltam ${4 - doneMeals.length} refeições para marcar. ` : "As quatro refeições estão marcadas. "}${totalWater < waterGoal ? `Restam ${waterGoal - totalWater} ml para a meta fictícia de água. ` : "A meta fictícia de água foi atingida. "}${sleep === null ? "Você também pode selecionar seu sono." : "Seu sono já está registrado."}`;
 	function toggleSet(id: string) {
+		if (hosted) {
+			void daily.write("set", id, sets.includes(id) ? 0 : 1);
+			return;
+		}
 		setLastSets((history) => [...history, sets]);
 		setSets((current) =>
 			current.includes(id)
@@ -106,327 +131,425 @@ export default function Routine() {
 		<div className="routine">
 			<div className="rt-heading">
 				<h1>Hoje</h1>
-				<span className="rt-preview">Prévia com dados fictícios</span>
+				<span className="rt-preview">
+					{hosted ? "Registros da sua conta" : "Prévia com dados fictícios"}
+				</span>
 			</div>
-			<section id="coach" className="rt-coach" aria-labelledby="rt-coach-title">
-				<div className="rt-coach-heading">
-					<span className="rt-coach-icon">
-						<Sparkles size={21} />
-					</span>
-					<div>
-						<p className="rt-eyebrow">COACH · SIMULAÇÃO</p>
-						<h2 id="rt-coach-title">Como está sua energia hoje?</h2>
+			{!hosted && (
+				<section
+					id="coach"
+					className="rt-coach"
+					aria-labelledby="rt-coach-title"
+				>
+					<div className="rt-coach-heading">
+						<span className="rt-coach-icon">
+							<Sparkles size={21} />
+						</span>
+						<div>
+							<p className="rt-eyebrow">COACH · SIMULAÇÃO</p>
+							<h2 id="rt-coach-title">Como está sua energia hoje?</h2>
+						</div>
 					</div>
-				</div>
-				<div className="rt-energy">
+					<div className="rt-energy">
+						<div className="rt-chips">
+							{(["Baixa", "Normal", "Alta"] as const).map((level) => (
+								<button
+									type="button"
+									key={level}
+									data-energy={level.toLowerCase()}
+									aria-pressed={energy === level}
+									onClick={() => setEnergy(level)}
+								>
+									{level}
+								</button>
+							))}
+						</div>
+						<p
+							className="rt-energy-response"
+							data-testid="energy-response"
+							aria-live="polite"
+						>
+							{energy === null
+								? "Escolha como você se sente agora."
+								: energy === "Baixa"
+									? "Energia baixa registrada. Seu check-in fica visível junto do sono e da rotina, sem alterar o treino de exemplo."
+									: energy === "Alta"
+										? "Energia alta registrada. Acompanhe as séries já marcadas e mantenha o registro do seu dia."
+										: "Energia normal registrada. Vamos acompanhar seu dia, um registro por vez."}
+						</p>
+					</div>
 					<div className="rt-chips">
-						{(["Baixa", "Normal", "Alta"] as const).map((level) => (
+						{questions.map((item) => (
 							<button
 								type="button"
-								key={level}
-								data-energy={level.toLowerCase()}
-								aria-pressed={energy === level}
-								onClick={() => setEnergy(level)}
+								key={item.id}
+								data-question={item.id}
+								aria-pressed={question === item.id}
+								onClick={() => setQuestion(item.id)}
 							>
-								{level}
+								{item.label}
+								<ArrowUpRight size={14} />
 							</button>
 						))}
 					</div>
 					<p
-						className="rt-energy-response"
-						data-testid="energy-response"
+						className="rt-response"
+						data-testid="coach-response"
 						aria-live="polite"
 					>
-						{energy === null
-							? "Escolha como você se sente agora."
-							: energy === "Baixa"
-								? "Energia baixa registrada. Seu check-in fica visível junto do sono e da rotina, sem alterar o treino de exemplo."
-								: energy === "Alta"
-									? "Energia alta registrada. Acompanhe as séries já marcadas e mantenha o registro do seu dia."
-									: "Energia normal registrada. Vamos acompanhar seu dia, um registro por vez."}
+						{response}
 					</p>
-				</div>
-				<div className="rt-chips">
-					{questions.map((item) => (
-						<button
-							type="button"
-							key={item.id}
-							data-question={item.id}
-							aria-pressed={question === item.id}
-							onClick={() => setQuestion(item.id)}
-						>
-							{item.label}
-							<ArrowUpRight size={14} />
-						</button>
-					))}
-				</div>
-				<p
-					className="rt-response"
-					data-testid="coach-response"
-					aria-live="polite"
-				>
-					{response}
-				</p>
-				<span className="rt-footnote">
-					Respostas locais, sem IA conectada. Nenhuma orientação clínica ou
-					prescrição.
-				</span>
-			</section>
-			<div className="rt-grid">
-				<section
-					id="treino"
-					className="rt-card rt-training"
-					aria-labelledby="rt-training-title"
-				>
-					<div className="rt-section-top">
-						<div className="rt-section-label">
-							<Dumbbell size={19} />
-							<h2 id="rt-training-title">Seu treino</h2>
-						</div>
-						<span className="rt-tag">Exemplo A</span>
-					</div>
-					<div className="rt-training-summary">
-						<div>
-							<h3>Treino de força</h3>
-							<p>Toque na série quando concluir.</p>
-						</div>
-						<strong data-testid="workout-progress" aria-live="polite">
-							{progress}
-							<small>%</small>
-						</strong>
-					</div>
-					<progress
-						aria-label="Progresso do treino fictício"
-						value={sets.length}
-						max={9}
-					/>
-					<div className="rt-exercises">
-						{exercises.map((exercise, index) => (
-							<div key={exercise.id} className="rt-exercise">
-								<div className="rt-exercise-title">
-									<span className="rt-exercise-number">0{index + 1}</span>
-									<div>
-										<h4>{exercise.name}</h4>
-										<p>{exercise.detail}</p>
-									</div>
-								</div>
-								<div className="rt-sets">
-									{[1, 2, 3].map((number) => {
-										const id = `${exercise.id}-${number}`;
-										const done = sets.includes(id);
-										return (
-											<button
-												type="button"
-												key={id}
-												data-set={id}
-												aria-label={`${exercise.name}, série ${number}`}
-												aria-pressed={done}
-												onClick={() => toggleSet(id)}
-											>
-												{done ? (
-													<Check size={16} />
-												) : (
-													<span className="rt-set-ring" />
-												)}
-												Série {number}
-											</button>
-										);
-									})}
-								</div>
-							</div>
-						))}
-					</div>
-					<div className="rt-card-bottom">
-						<span aria-live="polite">{sets.length} de 9 séries marcadas</span>
-						<button
-							type="button"
-							className="rt-undo"
-							onClick={undoSet}
-							disabled={lastSets.length === 0}
-						>
-							<Undo2 size={15} />
-							Desfazer
-						</button>
-					</div>
-					<p className="rt-footnote">
-						Treino ilustrativo, sem personalização. Use apenas dados fictícios
-						nesta prévia.
-					</p>
+					<span className="rt-footnote">
+						Respostas locais, sem IA conectada. Nenhuma orientação clínica ou
+						prescrição.
+					</span>
 				</section>
-				<div className="rt-side">
+			)}
+			<fieldset
+				disabled={hosted && (daily.busy || !!daily.error)}
+				style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+			>
+				<div className="rt-grid">
 					<section
-						id="refeicoes"
-						className="rt-card"
-						aria-labelledby="rt-meals-title"
+						id="treino"
+						className="rt-card rt-training"
+						aria-labelledby="rt-training-title"
 					>
 						<div className="rt-section-top">
 							<div className="rt-section-label">
-								<Utensils size={18} />
-								<h2 id="rt-meals-title">Refeições</h2>
+								<Dumbbell size={19} />
+								<h2 id="rt-training-title">Seu treino</h2>
 							</div>
-							<span className="rt-small-count" aria-live="polite">
-								{doneMeals.length}/4
-							</span>
+							<span className="rt-tag">Exemplo A</span>
 						</div>
-						<div className="rt-meals">
-							{meals.map((meal) => {
-								const Icon = meal.icon;
-								const done = doneMeals.includes(meal.id);
-								return (
-									<button
-										type="button"
-										key={meal.id}
-										data-meal={meal.id}
-										aria-pressed={done}
-										onClick={() =>
-											setDoneMeals((current) =>
-												done
-													? current.filter((id) => id !== meal.id)
-													: [...current, meal.id],
-											)
-										}
-									>
-										<Icon size={19} />
-										<strong>{meal.label}</strong>
-										<span>{done ? "Registrado" : meal.time}</span>
-										{done ? (
-											<CircleCheck size={16} />
-										) : (
-											<span className="rt-meal-ring" />
-										)}
-									</button>
-								);
-							})}
-						</div>
-						<p className="rt-footnote">
-							Toque de novo para desfazer. Sem estimativa de calorias.
-						</p>
-					</section>
-					<section
-						id="agua"
-						className="rt-card"
-						aria-labelledby="rt-water-title"
-					>
-						<div className="rt-section-top">
-							<div className="rt-section-label">
-								<Droplets size={19} />
-								<h2 id="rt-water-title">Água</h2>
+						<div className="rt-training-summary">
+							<div>
+								<h3>Treino de força</h3>
+								<p>Toque na série quando concluir.</p>
 							</div>
-							<span className="rt-tag">Meta fictícia: 2 L</span>
-						</div>
-						<div className="rt-water-value">
-							<strong data-testid="water-total" aria-live="polite">
-								{(totalWater / 1000).toLocaleString("pt-BR")}
-								<small> L</small>
+							<strong data-testid="workout-progress" aria-live="polite">
+								{progress}
+								<small>%</small>
 							</strong>
-							<span>
-								{totalWater < waterGoal
-									? `Restam ${waterGoal - totalWater} ml`
-									: "Meta de exemplo atingida"}
-							</span>
 						</div>
 						<progress
-							aria-label="Progresso da meta fictícia de água"
-							value={Math.min(totalWater, waterGoal)}
-							max={waterGoal}
+							aria-label="Progresso do treino fictício"
+							value={sets.length}
+							max={9}
 						/>
-						<div className="rt-water-actions">
-							{[250, 500].map((amount) => (
-								<button
-									type="button"
-									key={amount}
-									data-water={amount}
-									onClick={() => setWater((current) => [...current, amount])}
-								>
-									+ {amount} ml
-								</button>
+						<div className="rt-exercises">
+							{exercises.map((exercise, index) => (
+								<div key={exercise.id} className="rt-exercise">
+									<div className="rt-exercise-title">
+										<span className="rt-exercise-number">0{index + 1}</span>
+										<div>
+											<h4>{exercise.name}</h4>
+											<p>{exercise.detail}</p>
+										</div>
+									</div>
+									<div className="rt-sets">
+										{[1, 2, 3].map((number) => {
+											const id = `${exercise.id}-${number}`;
+											const done = sets.includes(id);
+											return (
+												<button
+													type="button"
+													key={id}
+													data-set={id}
+													aria-label={`${exercise.name}, série ${number}`}
+													aria-pressed={done}
+													onClick={() => toggleSet(id)}
+												>
+													{done ? (
+														<Check size={16} />
+													) : (
+														<span className="rt-set-ring" />
+													)}
+													Série {number}
+												</button>
+											);
+										})}
+									</div>
+								</div>
 							))}
+						</div>
+						<div className="rt-card-bottom">
+							<span aria-live="polite">{sets.length} de 9 séries marcadas</span>
 							<button
 								type="button"
 								className="rt-undo"
-								data-testid="water-undo"
-								disabled={water.length === 0}
-								onClick={() => setWater((current) => current.slice(0, -1))}
-								aria-label="Desfazer último registro de água"
+								onClick={undoSet}
+								disabled={hosted || lastSets.length === 0}
 							>
-								<Undo2 size={17} />
+								<Undo2 size={15} />
+								Desfazer
 							</button>
 						</div>
+						<p className="rt-footnote">
+							Treino ilustrativo, sem personalização. Use apenas dados fictícios
+							nesta prévia.
+						</p>
 					</section>
-				</div>
-				<section
-					id="sono"
-					className="rt-card rt-sleep"
-					aria-labelledby="rt-sleep-title"
-				>
-					<div className="rt-sleep-controls">
-						<div className="rt-section-top">
-							<div className="rt-section-label">
-								<Moon size={19} />
-								<h2 id="rt-sleep-title">Como foi sua noite?</h2>
+					<div className="rt-side">
+						<section
+							id="refeicoes"
+							className="rt-card"
+							aria-labelledby="rt-meals-title"
+						>
+							<div className="rt-section-top">
+								<div className="rt-section-label">
+									<Utensils size={18} />
+									<h2 id="rt-meals-title">Refeições</h2>
+								</div>
+								<span className="rt-small-count" aria-live="polite">
+									{doneMeals.length}/4
+								</span>
 							</div>
-						</div>
-						<p>Selecione as horas de sono de hoje.</p>
-						<div className="rt-sleep-options">
-							{[5, 6, 7, 8, 9].map((hours) => (
+							<div className="rt-meals">
+								{meals.map((meal) => {
+									const Icon = meal.icon;
+									const done = doneMeals.includes(meal.id);
+									return (
+										<button
+											type="button"
+											key={meal.id}
+											data-meal={meal.id}
+											aria-pressed={done}
+											onClick={() =>
+												hosted
+													? void daily.write("meal", meal.id, done ? 0 : 1)
+													: setDoneMeals((current) =>
+															done
+																? current.filter((id) => id !== meal.id)
+																: [...current, meal.id],
+														)
+											}
+										>
+											<Icon size={19} />
+											<strong>{meal.label}</strong>
+											<span>{done ? "Registrado" : meal.time}</span>
+											{done ? (
+												<CircleCheck size={16} />
+											) : (
+												<span className="rt-meal-ring" />
+											)}
+										</button>
+									);
+								})}
+							</div>
+							<p className="rt-footnote">
+								Toque de novo para desfazer. Sem estimativa de calorias.
+							</p>
+						</section>
+						<section
+							id="agua"
+							className="rt-card"
+							aria-labelledby="rt-water-title"
+						>
+							<div className="rt-section-top">
+								<div className="rt-section-label">
+									<Droplets size={19} />
+									<h2 id="rt-water-title">Água</h2>
+								</div>
+								<span className="rt-tag">Meta fictícia: 2 L</span>
+							</div>
+							<div className="rt-water-value">
+								<strong data-testid="water-total" aria-live="polite">
+									{(totalWater / 1000).toLocaleString("pt-BR")}
+									<small> L</small>
+								</strong>
+								<span>
+									{totalWater < waterGoal
+										? `Restam ${waterGoal - totalWater} ml`
+										: "Meta de exemplo atingida"}
+								</span>
+							</div>
+							<progress
+								aria-label="Progresso da meta fictícia de água"
+								value={Math.min(totalWater, waterGoal)}
+								max={waterGoal}
+							/>
+							<div className="rt-water-actions">
+								{[250, 500].map((amount) => (
+									<button
+										type="button"
+										key={amount}
+										data-water={amount}
+										onClick={() =>
+											hosted
+												? void daily.write("water", crypto.randomUUID(), amount)
+												: setWater((current) => [...current, amount])
+										}
+									>
+										+ {amount} ml
+									</button>
+								))}
 								<button
 									type="button"
-									key={hours}
-									data-sleep={hours}
-									aria-pressed={sleep === hours}
+									className="rt-undo"
+									data-testid="water-undo"
+									disabled={water.length === 0}
 									onClick={() =>
-										setSleep((current) => (current === hours ? null : hours))
+										hosted
+											? void daily.write(
+													"water",
+													waterRows.at(-1)?.item ?? "",
+													0,
+												)
+											: setWater((current) => current.slice(0, -1))
 									}
+									aria-label="Desfazer último registro de água"
 								>
-									{hours} h
+									<Undo2 size={17} />
 								</button>
-							))}
-						</div>
-						<span className="rt-footnote">
-							Toque novamente para limpar o registro de hoje.
-						</span>
+							</div>
+						</section>
 					</div>
-					<div className="rt-sleep-history">
-						<div className="rt-sleep-stat">
-							<span>Histórico simulado</span>
-							<strong data-testid="sleep-average" aria-live="polite">
-								{average.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}{" "}
-								h <small>em média</small>
-							</strong>
-						</div>
-						<p
-							className="rt-sleep-delta"
-							data-testid="sleep-delta"
-							aria-live="polite"
-						>
-							{sleep === null
-								? "Selecione hoje para comparar com as 6 noites anteriores."
-								: `${Math.abs(sleep - historicalAverage).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h ${sleep >= historicalAverage ? "acima" : "abaixo"} da média das 6 noites anteriores (${historicalAverage.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h).`}
-						</p>
-						<div
-							className="rt-bars"
-							role="img"
-							aria-label={`Sono dos últimos dias: ${sleepHistory.join(", ")} horas. Hoje: ${sleep === null ? "sem registro" : `${sleep} horas`}. Média ${average.toFixed(1)} horas.`}
-						>
-							{[...sleepHistory, sleep].map((hours, day) => (
-								<div
-									key={sleepDays[day]?.id}
-									className={day === 6 ? "rt-bar-day today" : "rt-bar-day"}
-								>
-									<div className="rt-bar-track">
-										<span style={{ height: `${((hours ?? 0) / 10) * 100}%` }} />
-									</div>
-									<span>{sleepDays[day]?.label}</span>
+					<section
+						id="sono"
+						className="rt-card rt-sleep"
+						aria-labelledby="rt-sleep-title"
+					>
+						<div className="rt-sleep-controls">
+							<div className="rt-section-top">
+								<div className="rt-section-label">
+									<Moon size={19} />
+									<h2 id="rt-sleep-title">Como foi sua noite?</h2>
 								</div>
-							))}
+							</div>
+							<p>Selecione as horas de sono de hoje.</p>
+							<div className="rt-sleep-options">
+								{[5, 6, 7, 8, 9].map((hours) => (
+									<button
+										type="button"
+										key={hours}
+										data-sleep={hours}
+										aria-pressed={sleepHours === hours}
+										onClick={() =>
+											hosted
+												? void daily.write(
+														"sleep",
+														"night",
+														sleepHours === hours ? 0 : hours * 60,
+													)
+												: setSleep((current) =>
+														current === hours ? null : hours,
+													)
+										}
+									>
+										{hours} h
+									</button>
+								))}
+							</div>
+							<span className="rt-footnote">
+								Toque novamente para limpar o registro de hoje.
+							</span>
 						</div>
-					</div>
+						{!hosted && (
+							<div className="rt-sleep-history">
+								<div className="rt-sleep-stat">
+									<span>Histórico simulado</span>
+									<strong data-testid="sleep-average" aria-live="polite">
+										{average.toLocaleString("pt-BR", {
+											maximumFractionDigits: 1,
+										})}{" "}
+										h <small>em média</small>
+									</strong>
+								</div>
+								<p
+									className="rt-sleep-delta"
+									data-testid="sleep-delta"
+									aria-live="polite"
+								>
+									{sleep === null
+										? "Selecione hoje para comparar com as 6 noites anteriores."
+										: `${Math.abs(sleep - historicalAverage).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h ${sleep >= historicalAverage ? "acima" : "abaixo"} da média das 6 noites anteriores (${historicalAverage.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h).`}
+								</p>
+								<div
+									className="rt-bars"
+									role="img"
+									aria-label={`Sono dos últimos dias: ${sleepHistory.join(", ")} horas. Hoje: ${sleep === null ? "sem registro" : `${sleep} horas`}. Média ${average.toFixed(1)} horas.`}
+								>
+									{[...sleepHistory, sleep].map((hours, day) => (
+										<div
+											key={sleepDays[day]?.id}
+											className={day === 6 ? "rt-bar-day today" : "rt-bar-day"}
+										>
+											<div className="rt-bar-track">
+												<span
+													style={{ height: `${((hours ?? 0) / 10) * 100}%` }}
+												/>
+											</div>
+											<span>{sleepDays[day]?.label}</span>
+										</div>
+									))}
+								</div>
+							</div>
+						)}
+					</section>
+				</div>
+			</fieldset>
+			{hosted && (
+				<section className="rt-card">
+					<h2>Seus registros</h2>
+					<p role="status" data-testid="daily-status">
+						{daily.busy
+							? "Salvando ou carregando…"
+							: daily.error || "Registros salvos na sua conta."}
+					</p>
+					<a href="/api/daily/export" download>
+						Exportar JSON
+					</a>
+					<details>
+						<summary>Histórico</summary>
+						{daily.rows.length ? (
+							daily.rows.map((row) => (
+								<p key={[row.day, row.kind, row.item].join("-")}>
+									{row.day} ·{" "}
+									{(
+										{
+											set: "Série",
+											meal: "Refeição",
+											water: "Água (ml)",
+											sleep: "Sono (min)",
+										} as Record<string, string>
+									)[row.kind] ?? row.kind}{" "}
+									· {row.item} · {row.value}
+								</p>
+							))
+						) : (
+							<p>Sem registros.</p>
+						)}
+					</details>
+					{confirmDelete ? (
+						<div>
+							<p>Excluir todos os seus registros? Esta ação é permanente.</p>
+							<button
+								type="button"
+								disabled={daily.busy}
+								onClick={() => {
+									void daily.erase();
+									setConfirmDelete(false);
+								}}
+							>
+								Confirmar exclusão
+							</button>
+							<button type="button" onClick={() => setConfirmDelete(false)}>
+								Cancelar
+							</button>
+						</div>
+					) : (
+						<button type="button" onClick={() => setConfirmDelete(true)}>
+							Excluir meus registros
+						</button>
+					)}
 				</section>
-			</div>
+			)}
 			<p className="rt-disclaimer">
 				<Check size={14} />
-				Tudo fica apenas nesta página e é apagado ao atualizar. Nenhuma conta,
-				envio ou cobrança.
+				{hosted
+					? "Seus registros ficam vinculados à sua conta. Treino e meta de água são exemplos sem personalização."
+					: "Tudo fica apenas nesta página e é apagado ao atualizar. Nenhuma conta, envio ou cobrança."}
 			</p>
 		</div>
 	);
