@@ -1,5 +1,11 @@
 # Free-tier feasibility and open risks
 
+## Serviço hospedado aprovado em 17/12/2026
+
+[Plano aprovado](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Medir o consumo agregado no SaaS e por conta ativa. A hipótese gratuita abaixo cobre apenas a instância independente.
+
+## Referência original para instalação independente
+
 ## Hard product constraint
 No VPS, custom domain or paid infrastructure plan **required** for one user; they may pay for OpenRouter inference only. This is a **hypothesis to validate on an actual new Cloudflare Free account**, not a cost guarantee. Cloud providers can change quotas and terms.
 

@@ -1,13 +1,13 @@
 # Spartan Lite e Pro: spec de produto e plano
 
-**Estado** proposta para revisão de produto, ainda sem aceite de implementação.  
+**Estado** aprovado em 17/12/2026.
 **Objetivo** transformar o protótipo atual em um rastreador Lite útil e definir uma evolução Pro sustentável, com interface profissional e identidade Spartan.
 
 ## Jornada e proposta
 
 A pessoa abre o app no celular e vê o treino atribuído, registra séries com toques, marca refeições e hidratação sem digitar. Os dados continuam disponíveis depois de fechar e abrir o app. Na edição Pro, um coach consulta somente os registros autorizados, pergunta e explica tendências. Ele propõe mudanças para revisão. A pessoa decide antes de atualizar o plano.
 
-**Recomendação de produto** Spartan Lite é grátis, individual e útil sem IA. Spartan Pro é uma assinatura para o serviço gerenciado, inicialmente diferenciada pelo coach contextual e análises. A arquitetura deve manter edição, entitlement e dados exportáveis. Não anunciar preço, serviço hospedado, uso de dados ou integração de pagamento antes de fechar esses contratos e validar custo real.
+**Decisão** Spartan Lite é grátis, individual e útil sem IA. Spartan Pro é uma assinatura para o serviço gerenciado, inicialmente diferenciada pelo coach contextual e análises. A arquitetura deve manter edição, entitlement e dados exportáveis. Não anunciar preço, serviço hospedado, uso de dados ou integração de pagamento antes de fechar esses contratos e validar custo real.
 
 ## Limites e aceite
 
@@ -22,7 +22,7 @@ A pessoa abre o app no celular e vê o treino atribuído, registra séries com t
 
 | Etapa | Entrega utilizável e aceite | Dependências |
 |---|---|---|
-| 0. Decisão de produto | Confirmar Lite grátis e individual; definir se Pro será serviço gerenciado ou instância própria, público e mercado inicial. Desenhar limites Lite/Pro, propriedade/exportação, cancelamento e suporte. Sem preços inventados. | Revisão desta spec |
+| 0. Decisão de produto | Aprovado em 17/12. Uma PWA hospedada com contas individuais, Lite gratuito e Pro por assinatura. Desenhar limites Lite/Pro, propriedade/exportação, cancelamento e suporte. Sem preços inventados. | Revisão desta spec |
 | 1. Marca e experiência | Aplicar assinatura Spartan com Lite secundário, sistema visual, tela Hoje focada e telas de treino, alimentação, água, histórico, conta e apresentação Pro. Protótipo com dados fictícios em 390/1440, acessibilidade e avaliação antes da implementação. | Etapa 0 |
 | 2. Lite confiável | Plano e catálogo de exercícios carregados, marcar/desfazer série, retomada de sessão, refeições, hidratação com meta configurada, histórico persistente, exportação e exclusão. Sono opcional. Comprovar jornada após reload e nova sessão. | Modelo de dados e contrato de registros |
 | 3. Instalação e conta | Instalação sem terminal conforme promessa escolhida, bootstrap privado, autenticação e recuperação, migrations automáticas, backups/restore e smoke em instalação nova e upgrade. Estado de pronto reflete checagens reais. | Prova Cloudflare e decisão de hospedagem |
@@ -35,7 +35,7 @@ A pessoa abre o app no celular e vê o treino atribuído, registra séries com t
 
 1. **Lite vertical local**: definir schemas de exercício, sessão/série, refeição, hidratação e meta. Substituir estado volátil por API/armazenamento existente. Demonstrar marcar, reabrir e retomar. Sem novos serviços.
 2. **Identidade e Hoje**: protótipo aprovado, marca Spartan/Lite, ação primária de treino, cartões rápidos para refeição e água, navegação responsiva e estados vazios/erro.
-3. **Persistência e segurança da instância**: autenticação e owner bootstrap, exportação e exclusão, migration e restauração. Prova em instalação de teste antes de qualquer dado real.
+3. **Persistência e segurança da instância**: autenticação por pessoa e recuperação segura, exportação e exclusão, migration e restauração. Prova em instalação de teste antes de qualquer dado real.
 4. **Contrato do coach**: permissões e schemas de ferramentas, instrução contextual baseada em fontes, resposta sem ferramenta, proposta pendente de aprovação, limites de chamadas/custo e auditoria sem conteúdo sensível desnecessário.
 5. **Pro gate e cobrança**: somente após decisões da Etapa 0 e contratos de Pro. Entitlement verificado no servidor. Sandbox e idempotência de checkout/webhook.
 6. **Beta e publicação**: suite funcional, segurança, UX real, instalação/upgrade, custo medido, suporte, rollback e release.
@@ -48,12 +48,15 @@ A pessoa abre o app no celular e vê o treino atribuído, registra séries com t
 - `auditar-seguranca` e orientação oficial do Cloudflare/OpenRouter para autenticação, dados de saúde, IA e infraestrutura.
 - Antes da cobrança: documentação oficial atual do provedor escolhido e revisão de privacidade/termos apropriada ao mercado definido.
 
-## Decisões pendentes de produto
+## Contrato aprovado em 17/12/2026
 
-1. Pro será serviço hospedado pela Spartan, licença para instância própria, ou combinação? Recomendação: validar serviço hospedado separado como produto pago, mantendo Lite instalável e gratuito.
-2. O app será lançado primeiro no Brasil e em português? Recomendação: sim, uma região e um idioma no beta.
-3. A assinatura Pro inclui um orçamento de IA com limites claros ou BYOK? Recomendação: orçamento incluído e limitado só após medir custos. Não prometer uso ilimitado.
-4. Quais profissionais e origem de treino/alimentação alimentam o plano? Recomendação: plano inserido/aprovado pelo coach humano ou pelo próprio usuário, sempre com origem e data.
+Uma aplicação multiusuário na Cloudflare. Cada pessoa entra sem instalar infraestrutura, informar chave de IA ou cadastrar cartão no Lite. A edição aberta continua disponível para instalação independente. O piloto comercial começa em PT-BR e BRL. O usuário registra ou confirma a origem do treino.
+
+1. **Conta e Lite.** Validar sessão e isolamento antes de expor rotas de dados. Testar duas contas em D1, acesso cruzado recusado, reinício e recuperação. Entregar antes do Pro.
+2. **Pro.** OpenRouter custeado pelo serviço dentro de cotas por assinatura, limites ainda sujeitos a medição. Exigir consentimento antes de transmitir dados. Cancelamento devolve ao Lite com histórico, exportação e exclusão.
+3. **Stripe como único provedor.** Testar cartão e [Pix Automático](https://docs.stripe.com/billing/subscriptions/pix) em sandbox. Exibir Pix apenas se habilitado para o ciclo e autorizado pelo pagador. Nunca tratar Pix avulso como recorrente. Hipóteses de preço para teste de R$ 39,90 mensais e R$ 299,90 anuais. Nenhuma cobrança real autorizada.
+4. **Aceite financeiro.** Mostrar preço, ciclo e renovação antes de confirmar. Vincular conta e cliente pelo servidor. Verificar assinatura do webhook sobre corpo original, deduplicar eventos e reconciliar com a Stripe. Testar repetição, eventos fora de ordem, recusa, expiração, estorno, disputa e cancelamento ao fim do período. Retorno do navegador não libera Pro.
+5. **Publicação.** Confirmar conta e domínio Cloudflare, validar destino específico para Workers, custos e restauração. Homologar com dados sintéticos. Exigir privacidade, suporte e limites medidos antes de clientes reais. Plano pago, IA faturável e cobranças reais exigem autorização de gasto ou operação aplicável.
 
 ## Fora do primeiro lançamento
 

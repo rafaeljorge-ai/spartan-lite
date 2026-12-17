@@ -1,14 +1,12 @@
 # Product Requirements Document — Spartan v0.2
 
 ## User
-Adult recreational exerciser with zero programming knowledge. One private instance per person; optional Telegram. Owner controls data and LLM spending.
 
-## Core promise
-Spartan helps a person follow a coach-provided routine and record daily habits quickly from a phone. Spartan Lite is the free, practical tracker. Spartan Pro is a proposed subscription service with a personal AI coach and expanded analysis. Paid hosting, multi-user security, billing, and health-data operations belong to Pro and require a separate readiness gate.
+Adult recreational exercisers use one hosted Cloudflare PWA with private accounts. Lite works without payment or provider keys. Pro includes metered AI. The self-hosted Lite edition remains optional.
 
 ## Editions
 - **Spartan Lite**: free individual tracker. Today highlights the assigned workout, meals, and hydration. Quick taps record workout sets and daily habits. History, export, and delete remain available. Sleep is optional and appears only when the person chooses to track it. Lite must remain useful without AI or a paid plan.
-- **Spartan Pro**: paid subscription proposal. Includes the Lite tracker plus an AI coach grounded in the person's approved plan and saved history, natural-language questions and answers, weekly summaries, and reviewed adjustment proposals. The coach cannot silently rewrite a plan. Price, billing provider, hosted versus personal deployment, limits, and launch geography remain to be decided before implementation.
+- **Spartan Pro**: paid subscription. Includes the Lite tracker plus an AI coach grounded in the person's approved plan and saved history, natural-language questions and answers, weekly summaries, and reviewed adjustment proposals. The coach cannot silently rewrite a plan. Stripe exclusively handles card and Pix Automático in BRL. Validate cost limits and prices before launch.
 - Keep the product architecture ready to gate Pro capabilities by entitlement, but do not ship fake subscription or AI states. Establish data ownership, export, cancellation, deletion, and degraded behavior before taking payment.
 
 ## No-choice defaults
@@ -36,9 +34,9 @@ Educational guidance only; clinical symptoms, lab interpretation, supplements/ho
 Tool-calling, structured historical state, grounded knowledge, event-triggered jobs, explainable proposed changes. Do not add complex multiagent orchestration until benchmarked against simple single-agent baseline.
 
 ## User experience success criteria
-- Fresh Cloudflare Free account, no code or terminal.
+- Hosted signup requires no infrastructure account.
 - Setup wizard in PT-BR, no model decisions; recoverable errors.
-- Target <=10 min after external account creation and key funding (an aspirational UX goal, not demonstrated).
+- Target <=10 min after signup (an aspirational UX goal, not demonstrated).
 - Persist exercises across devices/session restarts.
 - Telegram optional and reversible.
 - Health records encrypted and restricted; owner export/delete.
