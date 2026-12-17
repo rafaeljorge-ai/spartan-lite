@@ -1,4 +1,10 @@
-# Spartan Lite | Plano de entrega e specs
+# Spartan | Plano técnico de entrega
+
+## Serviço hospedado aprovado em 17/12/2026
+
+[Plano aprovado](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Ordem vigente para o serviço hospedado: conta e isolamento, rotina persistente, coach com cotas, Stripe em sandbox, beta e lançamento. O roteiro anterior preserva os requisitos da distribuição independente.
+
+## Referência original para instalação independente
 
 **Versão do plano** v0.1.0 · 16/12/2026 · aprovado em 16/12/2026.
 

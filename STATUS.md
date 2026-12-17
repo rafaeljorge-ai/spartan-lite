@@ -1,6 +1,10 @@
-# Spartan Lite — execution status
+# Spartan | 17/12/2026
 
-Last updated: 2026-12-16
+[Plano aprovado](docs/superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Rafael aprovou Lite gratuito e Pro por assinatura em uma aplicação Cloudflare. Cobrança exclusivamente Stripe por cartão e Pix Automático. A publicação solicitada em 16/12 continua condicionada à identificação da conta e do domínio e à verificação do destino. Sem gasto novo ou cobrança real.
+
+Próxima entrega hospedada: autenticação e isolamento de duas contas com registros persistentes. O protótipo usa dados simulados. O PR #8 integrou a identidade. O PR #10 validou migrações apenas no Worker local de testes.
+
+## Histórico do piloto de instalação independente
 
 - [x] Product scope and architecture documented
 - [x] Acceptance gates documented

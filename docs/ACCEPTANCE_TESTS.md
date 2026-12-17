@@ -1,5 +1,11 @@
 # Acceptance Test Plan — all initially pending
 
+## Serviço hospedado aprovado em 17/12/2026
+
+[Plano aprovado](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). O serviço hospedado exige isolamento entre contas, persistência após login, consentimento, limites de IA e ciclo Stripe completo conforme a spec. Os testes de instalação abaixo continuam válidos para a edição independente.
+
+## Referência original para instalação independente
+
 **Important:** documental research is not end-to-end validation. Do not mark PASS without date, environment, evidence, observed result, costs and reproduction steps.
 
 | ID | Test | Required evidence |

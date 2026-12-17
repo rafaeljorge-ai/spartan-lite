@@ -1,5 +1,11 @@
 # Setup Wizard — novice-first
 
+## Serviço hospedado aprovado em 17/12/2026
+
+[Plano aprovado](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). No serviço hospedado a pessoa cria uma conta e configura recuperação. Entra no Lite sem Cloudflare, OpenRouter ou pagamento. O fluxo de instalação abaixo é exclusivo da cópia independente.
+
+## Referência original para instalação independente
+
 ## Prerequisites shown in plain PT-BR
 - Conta GitHub (needed by the intended deploy-from-repo flow) and conta Cloudflare.
 - OpenRouter account with usable key/credits: https://openrouter.ai/keys.

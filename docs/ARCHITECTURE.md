@@ -1,5 +1,11 @@
 # Architecture — Modular Monolith, Workers-first
 
+## Serviço hospedado aprovado em 17/12/2026
+
+[Plano aprovado](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Worker Hono com sessão validada antes de qualquer operação. D1 exige conta na chave e em toda consulta. Durable Objects por conta. Stripe recebe apenas referências comerciais. OpenRouter recebe contexto autorizado com limite de custo. Separar segredos e dados de teste e produção. Validar restauração isolada e revogação de sessões antes da abertura.
+
+## Referência original para instalação independente
+
 ## Boundaries
 ```text
 React/Vite PWA --- HTTPS ---> Hono API (one Worker) <--- Telegram Bot webhook
