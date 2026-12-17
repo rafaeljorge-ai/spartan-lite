@@ -92,6 +92,7 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 	const sleepHours = hosted && sleep !== null ? sleep / 60 : sleep;
 	const totalWater = water.reduce((sum, amount) => sum + amount, 0);
 	const waterGoal = 2000;
+	const history = daily.rows.filter((row) => row.value > 0);
 	const progress = Math.round((sets.length / 9) * 100);
 	const average =
 		[...sleepHistory, ...(sleep === null ? [] : [sleep])].reduce(
@@ -279,7 +280,8 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 								type="button"
 								className="rt-undo"
 								onClick={undoSet}
-								disabled={hosted || lastSets.length === 0}
+								disabled={lastSets.length === 0}
+								hidden={hosted}
 							>
 								<Undo2 size={15} />
 								Desfazer
@@ -490,7 +492,7 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 				</div>
 			</fieldset>
 			{hosted && (
-				<section className="rt-card">
+				<section className="rt-card rt-records">
 					<h2>Seus registros</h2>
 					<p role="status" data-testid="daily-status">
 						{daily.busy
@@ -502,21 +504,32 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 					</a>
 					<details>
 						<summary>Histórico</summary>
-						{daily.rows.length ? (
-							daily.rows.map((row) => (
-								<p key={[row.day, row.kind, row.item].join("-")}>
-									{row.day} ·{" "}
-									{(
-										{
-											set: "Série",
-											meal: "Refeição",
-											water: "Água (ml)",
-											sleep: "Sono (min)",
-										} as Record<string, string>
-									)[row.kind] ?? row.kind}{" "}
-									· {row.item} · {row.value}
-								</p>
-							))
+						{history.length ? (
+							history.map((row) => {
+								const [key, num] = row.item.split("-");
+								const title =
+									row.kind === "set"
+										? (exercises.find((ex) => ex.id === key)?.name ??
+												"Exercício") +
+											" · série " +
+											num
+										: row.kind === "meal"
+											? (meals.find((meal) => meal.id === row.item)?.label ??
+												"Refeição")
+											: row.kind === "water"
+												? "Água · " + row.value + " ml"
+												: "Sono · " +
+													(row.value / 60).toLocaleString("pt-BR") +
+													" h";
+								return (
+									<p key={JSON.stringify([row.day, row.kind, row.item])}>
+										<time dateTime={row.day}>
+											{row.day.split("-").reverse().join("/")}
+										</time>{" "}
+										{title}
+									</p>
+								);
+							})
 						) : (
 							<p>Sem registros.</p>
 						)}

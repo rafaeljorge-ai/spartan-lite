@@ -1,0 +1,45 @@
+.lite-access {
+	min-height: 100svh;
+	display: grid;
+	place-items: center;
+	padding: 20px;
+	background: linear-gradient(135deg, #111814, #193627);
+	color: var(--sl-text);
+}
+.lite-access .panel {
+	display: grid;
+	gap: 16px;
+	width: min(460px, 100%);
+	min-width: 0;
+	padding: clamp(22px, 5vw, 42px);
+	background: var(--sl-surface);
+}
+.lite-access .brand {
+	margin-bottom: 16px;
+}
+.lite-access p {
+	color: var(--sl-text-muted);
+}
+.lite-access .fine-print {
+	font-size: 0.8rem;
+	border-top: 1px solid var(--sl-border);
+	padding-top: 14px;
+}
+.lite-access button {
+	justify-content: center;
+	min-height: 44px;
+}
+.lite-access code,
+.lite-access input {
+	width: 100%;
+	display: block;
+	overflow-wrap: anywhere;
+	border-radius: 10px;
+	background: var(--sl-canvas);
+	padding: 12px;
+	color: var(--sl-text);
+	border: 1px solid var(--sl-border);
+}
+.lite-access [role="alert"] {
+	color: var(--sl-error);
+}

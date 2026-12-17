@@ -40,14 +40,14 @@
 }
 .rt-coach {
 	--sl-action: #b5f686;
- --sl-on-action: #111814;
- --sl-surface: #285b45;
- --sl-text-muted: #c5d5cc;
- --sl-focus: #b5f686;
- color: #f3f4ef;
- background: linear-gradient(115deg, #111814 46%, #193627);
- border: 1px solid #35443a;
- border-radius: 20px;
+	--sl-on-action: #111814;
+	--sl-surface: #285b45;
+	--sl-text-muted: #c5d5cc;
+	--sl-focus: #b5f686;
+	color: #f3f4ef;
+	background: linear-gradient(115deg, #111814 46%, #193627);
+	border: 1px solid #35443a;
+	border-radius: 20px;
 	padding: 24px;
 	margin-bottom: var(--rt-gap);
 }
@@ -554,4 +554,49 @@
 	font-size: 0.625rem;
 	color: var(--sl-text-muted);
 	margin-top: 10px;
+}
+.rt-records {
+	margin-top: var(--rt-gap);
+	display: grid;
+	gap: 12px;
+	font-size: 0.9rem;
+}
+.rt-records :is(a, summary, button) {
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	color: var(--sl-action);
+	font-weight: 600;
+	min-height: 44px;
+	width: fit-content;
+}
+.rt-records summary::before {
+	content: "+";
+	margin-right: 10px;
+}
+.rt-records details[open] summary::before {
+	content: "−";
+}
+.rt-records details p {
+	padding: 10px 0;
+	border-top: 1px solid var(--sl-border);
+}
+.rt-records time {
+	color: var(--sl-text-muted);
+	margin-right: 12px;
+}
+.rt-records button {
+	border: 0;
+	background: transparent;
+	color: var(--sl-error);
+	padding: 0;
+}
+.rt-records button:last-child:not(:only-child) {
+	color: var(--sl-text);
+}
+.rt-records [role="status"] {
+	color: var(--sl-text-muted);
+}
+.rt-undo[hidden] {
+	display: none;
 }

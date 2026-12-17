@@ -28,7 +28,7 @@ function origin(c: AuthContext): URL {
   }
   return url
 }
-export async function sessionAccount(c: AuthContext): Promise<string | null> {
+export async function sessionAccount<E extends AuthEnv>(c: Context<E>): Promise<string | null> {
   const token = getCookie(c, sessionCookie)
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null
   const row = await c.env.DB.prepare(

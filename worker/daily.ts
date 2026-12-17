@@ -76,7 +76,7 @@ dailyRoutes.use("*", async (c, next) => {
 });
 dailyRoutes.get("/", async (c) => {
 	const rows = await c.env.DB.prepare(
-		"SELECT day, kind, item, value FROM daily_records WHERE account_id = ? ORDER BY day DESC, kind, item",
+		"SELECT day, kind, item, value FROM daily_records WHERE account_id = ? ORDER BY day DESC, kind, rowid",
 	)
 		.bind(c.get("account"))
 		.all();
