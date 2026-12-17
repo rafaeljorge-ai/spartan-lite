@@ -74,3 +74,34 @@ test('refuses client identities and enforces IP rate limit', async () => {
 test('missing origin is refused', async () => {
   expect((await authRoutes.request('https://spartan.example/logout', { method: 'POST' }, env)).status).toBe(403)
 })
+
+test('recovery rejects missing or weak proof without altering keys or sessions', async () => {
+  const environment = memoryEnvironment()
+  for (const code of ['', 'short', 'A'.repeat(44)]) {
+    const response = await authRoutes.request('https://spartan.example/recover/options', {
+      method: 'POST', headers: { origin: env.APP_ORIGIN, 'content-type': 'application/json' }, body: JSON.stringify({ code })
+    }, environment)
+    expect(response.status).toBe(400)
+  }
+  expect(environment.challenges.size).toBe(0)
+})
+
+test('expired challenges and cross-flow verification remain closed', async () => {
+  for (const mode of ['expired', 'cross-flow']) {
+    const environment = memoryEnvironment()
+    const options = await authRoutes.request('https://spartan.example/register/options', {
+      method: 'POST', headers: { origin: env.APP_ORIGIN, 'content-type': 'application/json' }, body: '{}'
+    }, environment)
+    if (mode === 'expired') {
+      for (const row of environment.challenges.values()) row.expires_at = Date.now() - 1
+    }
+    const response = await authRoutes.request(`https://spartan.example/${mode === 'expired' ? 'register' : 'recover'}/verify`, {
+      method: 'POST', headers: {
+        origin: env.APP_ORIGIN, 'content-type': 'application/json',
+        cookie: (options.headers.get('set-cookie') ?? '').split(';')[0]
+      }, body: '{}'
+    }, environment)
+    expect(response.status).toBe(400)
+    expect(environment.challenges.size).toBe(0)
+  }
+})

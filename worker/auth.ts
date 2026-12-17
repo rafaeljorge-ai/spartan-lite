@@ -36,14 +36,15 @@ export async function sessionAccount(c: AuthContext): Promise<string | null> {
   ).bind(await hash(token), Date.now()).first<{ account_id: string }>()
   return row?.account_id ?? null
 }
-async function createSession(c: AuthContext, accountId: string) {
+async function createSession(c: AuthContext, accountId: string, credentialId?: string) {
   const previous = getCookie(c, sessionCookie)
   const token = randomToken()
   const statements = [c.env.DB.prepare(
-    'INSERT INTO auth_sessions (token_hash, account_id, expires_at) VALUES (?, ?, ?)'
-  ).bind(await hash(token), accountId, Date.now() + 7 * 86400000)]
+    'INSERT INTO auth_sessions (token_hash, account_id, expires_at) SELECT ?, ?, ? WHERE ? IS NULL OR EXISTS (SELECT 1 FROM auth_credentials WHERE id = ? AND account_id = ?)'
+  ).bind(await hash(token), accountId, Date.now() + 7 * 86400000, credentialId ?? null, credentialId ?? null, accountId)]
   if (previous) statements.push(c.env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash = ?').bind(await hash(previous)))
-  await c.env.DB.batch(statements)
+  const saved = await c.env.DB.batch(statements)
+  if (saved[0].meta.changes !== 1) throw new Error('Credential revoked')
   setCookie(c, sessionCookie, token, { ...cookieOptions, maxAge: 7 * 86400 })
 }
 async function remember(c: AuthContext, challenge: string, accountId: string, kind: string) {
@@ -121,13 +122,15 @@ authRoutes.post('/register/verify', async c => {
     })
     if (!result.verified || !result.registrationInfo) return c.body(null, 400)
     const credential = result.registrationInfo.credential
+    const recoveryCode = randomToken()
     await c.env.DB.batch([
       c.env.DB.prepare('INSERT INTO auth_accounts (id, created_at) VALUES (?, ?)').bind(challenge.account_id, Date.now()),
+      c.env.DB.prepare('INSERT INTO auth_recovery (account_id, code_hash) VALUES (?, ?)').bind(challenge.account_id, await hash(recoveryCode)),
       c.env.DB.prepare('INSERT INTO auth_credentials (id, account_id, public_key, counter, transports) VALUES (?, ?, ?, ?, ?)')
         .bind(credential.id, challenge.account_id, bytesToText(credential.publicKey), credential.counter, JSON.stringify(credential.transports ?? [])),
     ])
     await createSession(c, challenge.account_id)
-    return c.json({ authenticated: true })
+    return c.json({ authenticated: true, recoveryCode })
   } catch {
     return c.json({ error: 'Passkey verification failed' }, 400)
   }
@@ -152,10 +155,66 @@ authRoutes.post('/login/verify', async c => {
       'UPDATE auth_credentials SET counter = ? WHERE id = ? AND counter = ?'
     ).bind(result.authenticationInfo.newCounter, credential.id, credential.counter).run()
     if (updated.meta.changes !== 1) return c.body(null, 400)
-    await createSession(c, credential.account_id)
+    await createSession(c, credential.account_id, credential.id)
     return c.json({ authenticated: true })
   } catch {
     return c.json({ error: 'Passkey verification failed' }, 400)
+  }
+})
+authRoutes.post('/recover/options', async c => {
+  const body = await c.req.json<{ code?: unknown }>().catch(() => null)
+  if (!body || Object.keys(body).length !== 1 || typeof body.code !== 'string' ||
+      !/^[A-Za-z0-9_-]{43}$/.test(body.code)) return c.body(null, 400)
+  const codeHash = await hash(body.code)
+  const account = await c.env.DB.prepare('SELECT account_id FROM auth_recovery WHERE code_hash = ?')
+    .bind(codeHash).first<{ account_id: string }>()
+  if (!account) return c.json({ error: 'Recovery unavailable' }, 400)
+  const options = await generateRegistrationOptions({
+    rpName: 'Spartan', rpID: origin(c).hostname, userName: 'Spartan recovery',
+    userID: new TextEncoder().encode(account.account_id), attestationType: 'none',
+    authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+  })
+  await remember(c, options.challenge, account.account_id, 'recover')
+  await c.env.DB.prepare('INSERT INTO auth_recovery_intents (challenge, code_hash) VALUES (?, ?)')
+    .bind(options.challenge, codeHash).run()
+  return c.json(options)
+})
+authRoutes.post('/recover/verify', async c => {
+  const challenge = await consume(c, 'recover')
+  if (!challenge) return c.body(null, 400)
+  const intent = await c.env.DB.prepare('DELETE FROM auth_recovery_intents WHERE challenge = ? RETURNING code_hash')
+    .bind(challenge.challenge).first<{ code_hash: string }>()
+  if (!intent) return c.body(null, 400)
+  try {
+    const response = await c.req.json<RegistrationResponseJSON>()
+    const result = await verifyRegistrationResponse({
+      response, expectedChallenge: challenge.challenge, expectedOrigin: origin(c).origin,
+      expectedRPID: origin(c).hostname, requireUserVerification: true,
+    })
+    if (!result.verified || !result.registrationInfo) return c.body(null, 400)
+    const credential = result.registrationInfo.credential
+    const recoveryCode = randomToken()
+    const newHash = await hash(recoveryCode)
+    const token = randomToken()
+    const accountId = challenge.account_id
+    const condition = 'account_id = ? AND EXISTS (SELECT 1 FROM auth_recovery WHERE account_id = ? AND code_hash = ?)'
+    // All steps share one atomic D1 transaction. A losing concurrent recovery
+    // performs zero changes because only its own new hash authorizes mutation.
+    const committed = await c.env.DB.batch([
+      c.env.DB.prepare('UPDATE auth_recovery SET code_hash = ? WHERE account_id = ? AND code_hash = ?')
+        .bind(newHash, accountId, intent.code_hash),
+      c.env.DB.prepare(`DELETE FROM auth_sessions WHERE ${condition}`).bind(accountId, accountId, newHash),
+      c.env.DB.prepare(`DELETE FROM auth_credentials WHERE ${condition}`).bind(accountId, accountId, newHash),
+      c.env.DB.prepare('INSERT INTO auth_credentials (id, account_id, public_key, counter, transports) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_recovery WHERE account_id = ? AND code_hash = ?)')
+        .bind(credential.id, accountId, bytesToText(credential.publicKey), credential.counter, JSON.stringify(credential.transports ?? []), accountId, newHash),
+      c.env.DB.prepare('INSERT INTO auth_sessions (token_hash, account_id, expires_at) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_recovery WHERE account_id = ? AND code_hash = ?)')
+        .bind(await hash(token), accountId, Date.now() + 7 * 86400000, accountId, newHash),
+    ])
+    if (committed[0].meta.changes !== 1) return c.body(null, 400)
+    setCookie(c, sessionCookie, token, { ...cookieOptions, maxAge: 7 * 86400 })
+    return c.json({ authenticated: true, recoveryCode })
+  } catch {
+    return c.json({ error: 'Recovery verification failed' }, 400)
   }
 })
 authRoutes.post('/logout', async c => {
