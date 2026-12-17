@@ -63,7 +63,7 @@ app.get('/fixture', async c => {
 app.all('/sets', async c => {
   const authorization = c.req.header('authorization')
   const accountId = ['alice', 'bob'].find(
-    actor => authorization === 'Bearer ' + c.env.RUN_ID + ':' + actor
+    actor => authorization === `Bearer ${c.env.RUN_ID}:${actor}`
   )
   if (!accountId) return c.json({ error: 'Unauthorized' }, 401)
   const store = new RoutineStore(c.env.DB, accountId)
@@ -81,7 +81,7 @@ app.all('/sets', async c => {
 // Local fixtures only. Identity, clock and policy are controlled by this server.
 app.post('/budget/:window?', async c => {
   const accountId = ['alice', 'bob'].find(
-    actor => c.req.header('authorization') === 'Bearer ' + c.env.RUN_ID + ':' + actor
+    actor => c.req.header('authorization') === `Bearer ${c.env.RUN_ID}:${actor}`
   )
   if (!accountId) return c.body(null, 401)
   const body = await c.req.json<{ id: string; cost: number }>()
@@ -96,7 +96,7 @@ app.post('/budget/:window?', async c => {
 })
 
 app.post('/coach-proof', async c => {
-  if (c.req.header('authorization') !== 'Bearer ' + c.env.RUN_ID) return c.body(null, 401)
+  if (c.req.header('authorization') !== `Bearer ${c.env.RUN_ID}`) return c.body(null, 401)
   return c.json(await coachProof(c.env.DB))
 })
 

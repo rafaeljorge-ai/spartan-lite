@@ -4,6 +4,8 @@
 
 Em 17/12, a prova local da issue #11 passou com duas contas sintéticas em D1. O teste cobre sessões simuladas, marcação repetida, leitura e exclusão isoladas e reinício. A política de acesso Pro foi testada com faturas sintéticas. As duas provas são internas, sem rotas de cobrança ou dados de usuário no Worker público.
 
+Issue #13, decisão final de 17/12. Claude Haiku 5.5 primeiro, GPT-6 Luna como única contingência via OpenRouter. Cliente interno com 25 testes simulados. A prova D1 local autorizou exatamente 8 de 16 reservas concorrentes com saldo para 8 e apenas 1 de 4 tentativas duplicadas. Janela diária UTC e reservas conservadoras por conta. Sem integração pública, custos reais, chamadas pagas ou homologação de IA. Antes de ativar, validar consentimento, segurança clínica, escopo dos registros, acesso Pro atualizado, retenção, custo efetivo e teto aprovado.
+
 Próxima entrega hospedada: validar o destino Cloudflare, provisionar D1 e Durable Objects em homologação e demonstrar autenticação e retomada real da rotina. Confirmar a conta de testes Stripe antes de homologar cartão e Pix Automático. O verificador atual exige SSH e Coolify e precisa de suporte específico a Workers, sem simular uma VPS. O protótipo usa dados simulados. O PR #8 integrou a identidade. O PR #10 validou migrações apenas no Worker local de testes.
 
 ## Histórico do piloto de instalação independente

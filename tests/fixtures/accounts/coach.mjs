@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 const [url, runId, phase] = process.argv.slice(2)
-const response = await fetch(url + '/coach-proof', {
+const response = await fetch(`${url}/coach-proof`, {
   method: 'POST',
-  headers: { authorization: 'Bearer ' + runId }
+  headers: { authorization: `Bearer ${runId}` }
 })
 assert.equal(response.status, 200)
 const { models, outcome } = await response.json()
