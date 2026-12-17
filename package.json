@@ -11,6 +11,8 @@
     "check": "tsc --noEmit && biome lint src worker tests && knip"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "agents": "^0.37.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.3",

@@ -9,3 +9,4 @@ gitleaks dir . --redact --no-banner
 npm run build
 bash scripts/persistence.sh
 node scripts/smoke.mjs
+bash scripts/lite.sh

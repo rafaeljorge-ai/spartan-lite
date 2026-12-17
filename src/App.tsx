@@ -44,7 +44,8 @@ function publicNotes(source: string) {
 		.trim();
 }
 
-export default function App() {
+export default function App({ logout }: { logout?: () => void }) {
+	const hosted = Boolean(logout);
 	const [screen, setScreen] = useState("coach");
 	const [setup, setSetup] = useState(false);
 	const [step, setStep] = useState(0);
@@ -111,7 +112,9 @@ export default function App() {
 					onClick={() => navigate("coach")}
 				>
 					<img src="/brand/icone.svg" alt="" width="36" height="36" />
-					<span>Spartan <small>Lite</small></span>
+					<span>
+						Spartan <small>Lite</small>
+					</span>
 				</button>
 				<div className="sidebar-body">
 					<p className="eyebrow nav-caption">SEU ESPAÇO</p>
@@ -134,7 +137,9 @@ export default function App() {
 					</nav>
 				</div>
 				<div className="sidebar-footer">
-					<span className="prototype-label">Prévia local</span>
+					<span className="prototype-label">
+						{hosted ? "Lite gratuito" : "Prévia local"}
+					</span>
 					<button
 						type="button"
 						className="version"
@@ -161,7 +166,9 @@ export default function App() {
 									}).format(new Date())}
 					</span>
 					<div className="header-actions">
-						<span className="demo-pill">Simulação</span>
+						<span className="demo-pill">
+							{hosted ? "Lite gratuito" : "Simulação"}
+						</span>
 						<button
 							type="button"
 							className="icon-button"
@@ -302,8 +309,7 @@ export default function App() {
 							<p className="eyebrow">DO SEU JEITO</p>
 							<h1>Seu espaço, suas escolhas.</h1>
 							<p className="page-description">
-								Veja o que já pode experimentar e o que ainda está em
-								construção.
+								Gerencie sua experiência no Spartan.
 							</p>
 							<div className="panel settings-panel">
 								<div>
@@ -318,36 +324,55 @@ export default function App() {
 									{dark ? <Sun size={18} /> : <Moon size={18} />}
 									{dark ? "Usar tema claro" : "Usar tema escuro"}
 								</button>
-								<div className="settings-divider" />
-								<div>
-									<h2>Primeiro acesso</h2>
-									<p>Revisite as três etapas simuladas da configuração.</p>
-								</div>
-								<button
-									type="button"
-									className="secondary"
-									onClick={() => {
-										setStep(0);
-										setSetup(true);
-									}}
-								>
-									Ver demonstração
-									<ArrowRight size={16} />
-								</button>
-								<div className="settings-divider" />
-								<div>
-									<h2>Conta e integrações</h2>
-									<p>
-										Login, recuperação, OpenRouter e Telegram ainda não estão
-										disponíveis.
-									</p>
-								</div>
-								<span className="muted-tag">Em construção</span>
+								{hosted ? (
+									<>
+										<div className="settings-divider" />
+										<div>
+											<h2>Sua conta</h2>
+											<p>Use a chave de acesso para voltar à sua rotina.</p>
+										</div>
+										<button
+											type="button"
+											className="secondary"
+											onClick={logout}
+										>
+											Sair da conta
+										</button>
+									</>
+								) : (
+									<>
+										<div className="settings-divider" />
+										<div>
+											<h2>Primeiro acesso</h2>
+											<p>Revisite as três etapas simuladas da configuração.</p>
+										</div>
+										<button
+											type="button"
+											className="secondary"
+											onClick={() => {
+												setStep(0);
+												setSetup(true);
+											}}
+										>
+											Ver demonstração
+											<ArrowRight size={16} />
+										</button>
+										<div className="settings-divider" />
+										<div>
+											<h2>Conta e integrações</h2>
+											<p>
+												Login, recuperação, OpenRouter e Telegram ainda não
+												estão disponíveis.
+											</p>
+										</div>
+										<span className="muted-tag">Em construção</span>
+									</>
+								)}
 							</div>
 						</section>
 					) : null}
 					<div hidden={setup || screen === "configuracao"}>
-						<Routine />
+						<Routine hosted={hosted} />
 					</div>
 					<footer className="runtime-status">
 						<span className={`health-dot ${health.state}`} />
@@ -355,7 +380,7 @@ export default function App() {
 							{health.state === "loading"
 								? "Verificando comunicação com a API…"
 								: health.state === "error"
-									? "API indisponível. A demonstração continua acessível."
+									? "API indisponível."
 									: "API conectada"}
 						</span>
 						{health.state === "error" && (

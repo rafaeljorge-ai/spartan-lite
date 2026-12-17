@@ -1,0 +1,12 @@
+{
+  "name": "spartan-lite-local",
+  "main": "../worker/lite.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "vars": { "APP_ORIGIN": "http://localhost:8789" },
+  "assets": { "directory": "../dist/client", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "lite-local", "database_id": "00000000-0000-0000-0000-000000000002", "migrations_dir": "../migrations" }
+  ]
+}

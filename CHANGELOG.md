@@ -2,6 +2,10 @@
 
 ## Em desenvolvimento
 
+### Lite em teste local
+
+- Retome o treino com uma chave de acesso, recupere a conta e consulte, exporte ou apague os registros da rotina.
+
 ### Interno
 
 - Política interna do coach com Haiku 5.5, contingência Luna e reserva por tentativa no OpenRouter.

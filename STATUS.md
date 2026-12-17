@@ -2,11 +2,15 @@
 
 [Plano aprovado](docs/superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Rafael aprovou Lite gratuito e Pro por assinatura em uma aplicação Cloudflare. Cobrança exclusivamente Stripe por cartão e Pix Automático. A publicação solicitada em 16/12 continua condicionada à identificação da conta e do domínio e à verificação do destino. Sem gasto novo ou cobrança real.
 
+Decisão comercial de 17/12. Primeiro o Lite gratuito na Cloudflare, sem IA ou pagamento. Depois o Pro por R$ 9,90 no primeiro mês e R$ 19,90 nas renovações, sem trial. Nenhum plano anual em oferta. A ativação da Stripe fica para a segunda fase.
+
+Issue #15. Lite em localhost com Worker separado e D1 temporário. Chromium em 1440 e 390 px com chaves virtuais completou cadastro, marcação, recarga, logout, novo login e exportação. A recuperação móvel simulada preservou os registros e invalidou chave, sessão e código anteriores. Exclusão confirmada testada. O treino é de exemplo. Nenhum dado real autorizado. O processo local remove o banco de teste ao encerrar.
+
 Em 17/12, a prova local da issue #11 passou com duas contas sintéticas em D1. O teste cobre sessões simuladas, marcação repetida, leitura e exclusão isoladas e reinício. A política de acesso Pro foi testada com faturas sintéticas. As duas provas são internas, sem rotas de cobrança ou dados de usuário no Worker público.
 
 Issue #13, decisão final de 17/12. Claude Haiku 5.5 primeiro, GPT-6 Luna como única contingência via OpenRouter. Cliente interno com 25 testes simulados. A prova D1 local autorizou exatamente 8 de 16 reservas concorrentes com saldo para 8 e apenas 1 de 4 tentativas duplicadas. Janela diária UTC e reservas conservadoras por conta. Sem integração pública, custos reais, chamadas pagas ou homologação de IA. Antes de ativar, validar consentimento, segurança clínica, escopo dos registros, acesso Pro atualizado, retenção, custo efetivo e teto aprovado.
 
-Próxima entrega hospedada: validar o destino Cloudflare, provisionar D1 e Durable Objects em homologação e demonstrar autenticação e retomada real da rotina. Confirmar a conta de testes Stripe antes de homologar cartão e Pix Automático. O verificador atual exige SSH e Coolify e precisa de suporte específico a Workers, sem simular uma VPS. O protótipo usa dados simulados. O PR #8 integrou a identidade. O PR #10 validou migrações apenas no Worker local de testes.
+Próxima entrega hospedada: confirmar conta e hostname Cloudflare, validar destino e permissões e provisionar D1 em homologação. Não usar as configurações de teste para produção. Verificar migrações e restauração, isolamento, cota, privacidade, autenticação em aparelhos físicos, rotina personalizável e fluxo completo antes do beta Lite. A Stripe não bloqueia o Lite. O verificador atual exige SSH e Coolify e precisa de suporte específico a Workers, sem simular uma VPS. O protótipo usa dados simulados. O PR #8 integrou a identidade. O PR #10 validou migrações apenas no Worker local de testes.
 
 ## Histórico do piloto de instalação independente
 
