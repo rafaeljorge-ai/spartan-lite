@@ -82,3 +82,11 @@ start_worker 1
 expect_saved
 stop_worker
 echo 'Upgrade recovery, restart and migration replay preserve synthetic data'
+cp tests/fixtures/accounts/*.sql "$test_dir/migrations/"
+"$wrangler" d1 migrations apply DB "${options[@]}"
+start_worker 1
+node tests/fixtures/accounts/check.mjs "$url" "$run_id" write
+stop_worker
+start_worker 1
+node tests/fixtures/accounts/check.mjs "$url" "$run_id" read
+stop_worker

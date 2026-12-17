@@ -1,5 +1,11 @@
 # Changelog
 
+## Em desenvolvimento
+
+### Interno
+
+- Ensaios locais de isolamento de séries entre contas e acesso Pro com faturas simuladas da Stripe.
+
 ## [0.2.0] (prévia local)
 
 ### Novidades da rotina

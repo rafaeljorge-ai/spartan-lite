@@ -2,7 +2,9 @@
 
 [Plano aprovado](docs/superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Rafael aprovou Lite gratuito e Pro por assinatura em uma aplicação Cloudflare. Cobrança exclusivamente Stripe por cartão e Pix Automático. A publicação solicitada em 16/12 continua condicionada à identificação da conta e do domínio e à verificação do destino. Sem gasto novo ou cobrança real.
 
-Próxima entrega hospedada: autenticação e isolamento de duas contas com registros persistentes. O protótipo usa dados simulados. O PR #8 integrou a identidade. O PR #10 validou migrações apenas no Worker local de testes.
+Em 17/12, a prova local da issue #11 passou com duas contas sintéticas em D1. O teste cobre sessões simuladas, marcação repetida, leitura e exclusão isoladas e reinício. A política de acesso Pro foi testada com faturas sintéticas. As duas provas são internas, sem rotas de cobrança ou dados de usuário no Worker público.
+
+Próxima entrega hospedada: validar o destino Cloudflare, provisionar D1 e Durable Objects em homologação e demonstrar autenticação e retomada real da rotina. Confirmar a conta de testes Stripe antes de homologar cartão e Pix Automático. O verificador atual exige SSH e Coolify e precisa de suporte específico a Workers, sem simular uma VPS. O protótipo usa dados simulados. O PR #8 integrou a identidade. O PR #10 validou migrações apenas no Worker local de testes.
 
 ## Histórico do piloto de instalação independente
 
