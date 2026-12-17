@@ -4,7 +4,7 @@
 
 ### Interno
 
-- Política interna do coach com Luna, contingência Haiku 5.5 e reserva por tentativa no OpenRouter.
+- Política interna do coach com Haiku 5.5, contingência Luna e reserva por tentativa no OpenRouter.
 
 - Ensaios locais de isolamento de séries entre contas e acesso Pro com faturas simuladas da Stripe.
 

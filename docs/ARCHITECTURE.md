@@ -6,7 +6,7 @@
 
 ### Roteamento de texto do Pro, versão 1
 
-O servidor valida a sessão e a assinatura, limita o contexto ao autorizado pela pessoa e exige consentimento para os dois modelos. Envia texto a `openai/gpt-6-luna`. Apenas HTTP 429, 502, 503 ou 504 permitem uma tentativa separada com `anthropic/claude-haiku-5.5`. Não repetir automaticamente após timeout local, recusa de segurança, crédito insuficiente, erro de autenticação ou formato inválido. Nenhuma ferramenta é executada pelo cliente de texto.
+O servidor valida a sessão e a assinatura, limita o contexto ao autorizado pela pessoa e exige consentimento para os dois modelos. Envia texto a `anthropic/claude-haiku-5.5`. Apenas HTTP 429, 502, 503 ou 504 permitem uma tentativa separada com `openai/gpt-6-luna`. Não repetir automaticamente após timeout local, recusa de segurança, crédito insuficiente, erro de autenticação ou formato inválido. Nenhuma ferramenta é executada pelo cliente de texto.
 
 Aplicar [restrições do OpenRouter](https://openrouter.ai/docs/guides/routing/provider-selection) para negar coleta, exigir retenção zero e limitar preços. Sem rota compatível, manter o modo manual. Reservar por conta e tentativa antes de transmitir, sem persistir conteúdo na contabilidade. Distinguir reserva conservadora do valor faturado. A janela e o teto comercial serão definidos após medir o uso. Medir também taxas adicionais e validar custo efetivo antes de ativar chamadas reais.
 

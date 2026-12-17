@@ -11,7 +11,7 @@ Adult recreational exercisers use one hosted Cloudflare PWA with private account
 
 ## Hosted Pro coach
 
-Only OpenRouter is permitted. GPT-6 Luna is primary and Claude Haiku 5.5 is the sole fallback. The server owns routing and spending limits. Lite remains usable without AI. See the [approved plan](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md) for eligibility and failure handling.
+Only OpenRouter is permitted. Claude Haiku 5.5 is primary and GPT-6 Luna is the sole fallback. The server owns routing and spending limits. Lite remains usable without AI. See the [approved plan](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md) for eligibility and failure handling.
 
 ## No-choice defaults
 - No "economic/balanced/advanced" model screen.
