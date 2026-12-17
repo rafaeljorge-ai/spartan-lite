@@ -8,6 +8,8 @@ Developers need Node 22.22 or compatible, npm and Gitleaks. Run `npm ci`, then `
 
 For local verification install the test browser with `npx playwright install chromium --only-shell` and run `bash scripts/gate.sh`. This builds the prototype, checks the API and exercises the browser flow. A separate local-only Worker writes a fixed synthetic exercise twice to temporary D1, restarts and checks the row count and Agents SDK checkpoint. Its Wrangler configuration is for tests only. The Cloudflare Free installation still needs live validation.
 
+Lite launches first, free of charge and without AI or payment setup. Pro follows later through Stripe for R$ 9,90 in month one, then R$ 19,90 each month. No free trial.
+
 ## Hosted experience
 
 Register once and track workouts, meals and water for free. Pro adds a consent-based coach with metered OpenRouter usage. Only Stripe handles subscriptions via card or Pix Automático where enabled. The optional self-hosted Lite path is separate from hosted signup.
