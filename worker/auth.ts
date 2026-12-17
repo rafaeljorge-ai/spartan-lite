@@ -1,0 +1,166 @@
+import { Hono, type Context } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
+import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
+import {
+  generateRegistrationOptions, generateAuthenticationOptions,
+  verifyRegistrationResponse, verifyAuthenticationResponse,
+  type RegistrationResponseJSON, type AuthenticationResponseJSON,
+  type AuthenticatorTransport,
+} from '@simplewebauthn/server'
+
+type AuthEnv = { Bindings: { DB: D1Database; APP_ORIGIN: string } }
+type AuthContext = Context<AuthEnv>
+const sessionCookie = '__Host-spartan-session'
+const challengeCookie = '__Host-spartan-challenge'
+const cookieOptions = { httpOnly: true, secure: true, sameSite: 'Strict' as const, path: '/' }
+const bytesToText = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
+const textToBytes = (text: string) => Uint8Array.from(atob(text), char => char.charCodeAt(0))
+const randomToken = () => bytesToText(crypto.getRandomValues(new Uint8Array(32)))
+  .replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
+async function hash(value: string) {
+  return bytesToText(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))))
+}
+function origin(c: AuthContext): URL {
+  const url = new URL(c.env.APP_ORIGIN)
+  if (url.origin !== c.env.APP_ORIGIN || (url.protocol !== 'https:' &&
+      !(url.protocol === 'http:' && url.hostname === 'localhost'))) {
+    throw new Error('Invalid authentication origin')
+  }
+  return url
+}
+export async function sessionAccount(c: AuthContext): Promise<string | null> {
+  const token = getCookie(c, sessionCookie)
+  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null
+  const row = await c.env.DB.prepare(
+    'SELECT account_id FROM auth_sessions WHERE token_hash = ? AND expires_at > ?'
+  ).bind(await hash(token), Date.now()).first<{ account_id: string }>()
+  return row?.account_id ?? null
+}
+async function createSession(c: AuthContext, accountId: string) {
+  const previous = getCookie(c, sessionCookie)
+  const token = randomToken()
+  const statements = [c.env.DB.prepare(
+    'INSERT INTO auth_sessions (token_hash, account_id, expires_at) VALUES (?, ?, ?)'
+  ).bind(await hash(token), accountId, Date.now() + 7 * 86400000)]
+  if (previous) statements.push(c.env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash = ?').bind(await hash(previous)))
+  await c.env.DB.batch(statements)
+  setCookie(c, sessionCookie, token, { ...cookieOptions, maxAge: 7 * 86400 })
+}
+async function remember(c: AuthContext, challenge: string, accountId: string, kind: string) {
+  const token = randomToken()
+  const old = getCookie(c, challengeCookie)
+  if (old) await c.env.DB.prepare('DELETE FROM auth_challenges WHERE token_hash = ?').bind(await hash(old)).run()
+  await c.env.DB.prepare(
+    'INSERT INTO auth_challenges (token_hash, challenge, account_id, kind, expires_at) VALUES (?, ?, ?, ?, ?)'
+  ).bind(await hash(token), challenge, accountId, kind, Date.now() + 5 * 60000).run()
+  setCookie(c, challengeCookie, token, { ...cookieOptions, maxAge: 300 })
+}
+async function consume(c: AuthContext, kind: string) {
+  const token = getCookie(c, challengeCookie)
+  deleteCookie(c, challengeCookie, cookieOptions)
+  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null
+  // DELETE RETURNING atomically consumes even invalid/expired attempts.
+  const row = await c.env.DB.prepare(
+    'DELETE FROM auth_challenges WHERE token_hash = ? RETURNING challenge, account_id, kind, expires_at'
+  ).bind(await hash(token)).first<{ challenge: string; account_id: string; kind: string; expires_at: number }>()
+  return row && row.kind === kind && row.expires_at > Date.now() ? row : null
+}
+
+export const authRoutes = new Hono<AuthEnv>()
+authRoutes.use('*', bodyLimit({ maxSize: 32768, onError: c => c.body(null, 413) }))
+authRoutes.use('*', async (c, next) => {
+  c.header('Cache-Control', 'no-store')
+  if (c.req.method !== 'GET') {
+    if (c.req.header('origin') !== origin(c).origin ||
+        c.req.header('sec-fetch-site') === 'cross-site') return c.json({ error: 'Origin refused' }, 403)
+    if (!c.req.header('content-type')?.startsWith('application/json')) {
+      return c.json({ error: 'JSON required' }, 415)
+    }
+    const content = await c.req.text()
+    if (new TextEncoder().encode(content).byteLength > 32768) return c.body(null, 413)
+    // The platform supplies CF-Connecting-IP. Loopback tests share one bucket.
+    const ip = c.req.header('cf-connecting-ip') || 'local'
+    const bucket = await hash(`${ip}:${Math.floor(Date.now() / 60000)}`)
+    const rate = await c.env.DB.prepare(
+      'INSERT INTO auth_rate (bucket, count) VALUES (?, 1) ON CONFLICT(bucket) DO UPDATE SET count = count + 1 RETURNING count'
+    ).bind(bucket).first<{ count: number }>()
+    if (!rate || rate.count > 30) return c.json({ error: 'Try later' }, 429)
+    await c.env.DB.prepare('DELETE FROM auth_rate WHERE bucket != ? AND count > 0 AND rowid < (SELECT MAX(rowid) - 2000 FROM auth_rate)').bind(bucket).run()
+  }
+  await next()
+})
+authRoutes.get('/session', async c => c.json({ authenticated: !!await sessionAccount(c) }))
+for (const kind of ['register', 'login'] as const) {
+  authRoutes.post(`/${kind}/options`, async c => {
+    const body = await c.req.json().catch(() => null)
+    if (!body || Array.isArray(body) || typeof body !== 'object' || Object.keys(body).length) return c.body(null, 400)
+    const rpID = origin(c).hostname
+    if (kind === 'register') {
+      const accountId = crypto.randomUUID()
+      const options = await generateRegistrationOptions({
+        rpName: 'Spartan', rpID, userName: `Spartan ${accountId.slice(0, 8)}`,
+        userID: new TextEncoder().encode(accountId), attestationType: 'none',
+        authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+      })
+      await remember(c, options.challenge, accountId, kind)
+      return c.json(options)
+    }
+    const options = await generateAuthenticationOptions({ rpID, userVerification: 'required' })
+    await remember(c, options.challenge, '', kind)
+    return c.json(options)
+  })
+}
+authRoutes.post('/register/verify', async c => {
+  const challenge = await consume(c, 'register')
+  if (!challenge) return c.body(null, 400)
+  try {
+    const response = await c.req.json<RegistrationResponseJSON>()
+    const result = await verifyRegistrationResponse({
+      response, expectedChallenge: challenge.challenge, expectedOrigin: origin(c).origin,
+      expectedRPID: origin(c).hostname, requireUserVerification: true,
+    })
+    if (!result.verified || !result.registrationInfo) return c.body(null, 400)
+    const credential = result.registrationInfo.credential
+    await c.env.DB.batch([
+      c.env.DB.prepare('INSERT INTO auth_accounts (id, created_at) VALUES (?, ?)').bind(challenge.account_id, Date.now()),
+      c.env.DB.prepare('INSERT INTO auth_credentials (id, account_id, public_key, counter, transports) VALUES (?, ?, ?, ?, ?)')
+        .bind(credential.id, challenge.account_id, bytesToText(credential.publicKey), credential.counter, JSON.stringify(credential.transports ?? [])),
+    ])
+    await createSession(c, challenge.account_id)
+    return c.json({ authenticated: true })
+  } catch {
+    return c.json({ error: 'Passkey verification failed' }, 400)
+  }
+})
+authRoutes.post('/login/verify', async c => {
+  const challenge = await consume(c, 'login')
+  if (!challenge) return c.body(null, 400)
+  try {
+    const response = await c.req.json<AuthenticationResponseJSON>()
+    const credential = await c.env.DB.prepare(
+      'SELECT id, account_id, public_key, counter, transports FROM auth_credentials WHERE id = ?'
+    ).bind(response.id).first<{ id: string; account_id: string; public_key: string; counter: number; transports: string }>()
+    if (!credential) return c.body(null, 400)
+    const result = await verifyAuthenticationResponse({
+      response, expectedChallenge: challenge.challenge, expectedOrigin: origin(c).origin,
+      expectedRPID: origin(c).hostname, requireUserVerification: true,
+      credential: { id: credential.id, publicKey: textToBytes(credential.public_key),
+        counter: credential.counter, transports: JSON.parse(credential.transports) as AuthenticatorTransport[] },
+    })
+    if (!result.verified) return c.body(null, 400)
+    const updated = await c.env.DB.prepare(
+      'UPDATE auth_credentials SET counter = ? WHERE id = ? AND counter = ?'
+    ).bind(result.authenticationInfo.newCounter, credential.id, credential.counter).run()
+    if (updated.meta.changes !== 1) return c.body(null, 400)
+    await createSession(c, credential.account_id)
+    return c.json({ authenticated: true })
+  } catch {
+    return c.json({ error: 'Passkey verification failed' }, 400)
+  }
+})
+authRoutes.post('/logout', async c => {
+  const token = getCookie(c, sessionCookie)
+  if (token) await c.env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash = ?').bind(await hash(token)).run()
+  deleteCookie(c, sessionCookie, cookieOptions)
+  return c.json({ authenticated: false })
+})
