@@ -1,0 +1,1 @@
+CREATE TABLE upgrade_marker (id TEXT PRIMARY KEY NOT NULL);

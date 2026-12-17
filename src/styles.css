@@ -739,3 +739,16 @@ input:focus-visible {
 #sono {
 	scroll-margin-top: 16px;
 }
+
+.brand {
+ font-weight: 850;
+ font-style: italic;
+ letter-spacing: -.055em;
+ text-transform: uppercase;
+}
+.brand small {
+ margin-left: .3em; font-size: .55em;
+ letter-spacing: .08em;
+ color: var(--sl-action);
+ font-weight: 750;
+}

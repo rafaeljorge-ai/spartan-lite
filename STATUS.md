@@ -1,4 +1,4 @@
-# Spartan — execution status
+# Spartan Lite — execution status
 
 Last updated: 2026-12-16
 
@@ -15,11 +15,13 @@ Last updated: 2026-12-16
 
 Rafael approved the [delivery plan](docs/IMPLEMENTATION_PLAN.md) on 2026-12-16 with “DE ACORDO”. The prototype uses the proposed independent identity. Review the running experience before final UI implementation.
 
-Product direction update (2026-12-16). Drafted Spartan Lite as a useful free tracker and Spartan Pro as a proposed paid AI-coach subscription. See [product proposal](docs/superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). This expands the previously approved single-owner product decision. Awaiting review of the edition model, hosted service, and commercial scope before implementation. No payment integration, paid service, or customer data is deployed.
-
 Local milestone (issue #3, 2026-12-16). `bash scripts/gate.sh` passed with two API tests, typecheck, lint, Knip, Gitleaks, build, browser checks at 1440 and 390 px, and two isolated Wrangler starts. D1 returned one synthetic row after two writes and the Agent checkpoint survived restart. The UI keeps records only in memory. Costs and Free plan quotas remain unmeasured.
 
-Next action: review the Lite/Pro proposal and decide the hosted Pro business model. Existing P0.3 Cloudflare proof remains a separate technical milestone. No publication, live messaging, payment, paid calls or real health data authorized. Verify provisioning, migration retry, bootstrap, quotas and payment/data contracts before opening access.
+P0.3 local evidence (#9, 22d9815). bash scripts/persistence.sh passed with five local Worker starts. The test Worker refused readiness and writes without schema and after a broken upgrade. Repair and migration replay preserved one synthetic record and the agent checkpoint. This protection is confined to the test Worker. The UI still uses temporary data.
+
+Publication request (2026-12-16): “bota pra concluir logo todo o desenvolvimento até o final e deployar no servidor.” Destination unresolved. The production preflight blocked because .mavik/deploy-target.json is absent. Confirm the target before creating resources. The current verifier expects SSH, IPv4 and Coolify and needs a provider-specific check for Workers. No paid plan, paid calls, live messaging or real health data authorized.
+
+Next action: validate automatic provisioning, private bootstrap delivery, migrations, quotas and billing requirements on a confirmed fresh Cloudflare Free target before opening access. Do not mark P0.3 complete on local evidence alone.
 
 Update this file after each milestone with commit, commands, actual results and next task.
 

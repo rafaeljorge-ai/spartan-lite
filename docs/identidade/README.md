@@ -1,13 +1,13 @@
-# Identidade visual Spartan
+# Identidade visual Spartan Lite
 
-Direção v0.2.0 proposta para avaliação. Spartan é a marca principal. Lite identifica a edição gratuita e aparece em escala menor, embaixo ou ao lado do nome. Pro identifica a edição por assinatura. A assinatura e o sistema visual atuais ainda precisam de protótipo e aceite visual.
+Direção v0.2.0 para avaliação. Marca própria para uma PWA de acompanhamento pessoal de treino, corrida e alimentação.
 
 ## Assinatura
 
-O símbolo é um S desenhado como percurso contínuo, com um ponto de referência. Na assinatura, combine o símbolo com **Spartan** em destaque e **Lite** menor logo abaixo ou ao lado. Use a fonte do sistema, peso 650 e espaçamento de −0,04 em no nome principal. Reserve pelo menos um quarto da largura do símbolo ao redor da assinatura. Use o símbolo sozinho a partir de 16 px e deixe o nome por extenso no cabeçalho, login e instalação. Pro pode usar a mesma assinatura, com identificação de edição discreta nas áreas de conta.
+O símbolo é um S desenhado como percurso contínuo, com um ponto de referência. Na assinatura, combine o símbolo com **Spartan Lite**, em linha, na fonte do sistema, peso 850, itálico e espaçamento de -0,055 em. Spartan é a marca principal. Lite identifica a edição em 55% do tamanho na assinatura compacta. O S inclinado termina em um ponto de chegada. O lima (#B5F686) destaca ações sobre grafite. Reserve pelo menos um quarto da largura do símbolo ao redor da assinatura. Use o símbolo sozinho a partir de 16 px e deixe o nome por extenso no cabeçalho, login e instalação.
 
 - [Símbolo vetorial](assets/simbolo.svg) em verde mineral para fundo claro.
-- [Ícone da PWA e favicon](assets/icone-pwa.svg) em verde claro sobre grafite. O fundo ocupa toda a tela do ícone. A área do desenho cabe na região segura central para recortes.
+- [Ícone da PWA e favicon](assets/icone-pwa.svg) em lima sobre grafite, com cantos arredondados.
 - [Ícone de 192 px](assets/icone-192.png) e [ícone de 512 px](assets/icone-512.png) para o manifesto. O SVG serve como fonte dos dois.
 
 ## Tipografia e cor
