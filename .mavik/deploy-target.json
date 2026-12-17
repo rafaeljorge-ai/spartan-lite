@@ -1,0 +1,12 @@
+{
+  "producao": {
+    "provedor": "Cloudflare Workers",
+    "conta_zona": "mavikai.com.br",
+    "subdominio_workers": "mavik-ai-solutions",
+    "worker": "spartan",
+    "dominio": "spartan.mavik-ai-solutions.workers.dev",
+    "aprovado_por": "Rafael Jorge",
+    "aprovado_em": "2026-12-17",
+    "escopo": "Lite gratuito, sem alterar o subdomínio da conta"
+  }
+}
