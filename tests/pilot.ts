@@ -2,6 +2,7 @@ import { Agent, getAgentByName } from 'agents'
 import { drizzle } from 'drizzle-orm/d1'
 import { sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { Hono } from 'hono'
+import { parseSetMark, RoutineStore } from '../worker/routine-store'
 
 interface Env {
   RUN_ID: string
@@ -53,6 +54,26 @@ app.post('/fixture', async c => {
 app.get('/fixture', async c => {
   const agent = await getAgentByName(c.env.PILOT, 'local')
   return c.json(await agent.inspectFixture())
+})
+
+// Test-only identities. These tokens exist only for local synthetic fixtures.
+// Production routes must use independently validated sessions.
+app.all('/sets', async c => {
+  const authorization = c.req.header('authorization')
+  const accountId = ['alice', 'bob'].find(
+    actor => authorization === 'Bearer ' + c.env.RUN_ID + ':' + actor
+  )
+  if (!accountId) return c.json({ error: 'Unauthorized' }, 401)
+  const store = new RoutineStore(c.env.DB, accountId)
+  if (c.req.method === 'GET') return c.json(await store.list())
+  if (c.req.method !== 'POST' && c.req.method !== 'DELETE') {
+    return c.body(null, 405)
+  }
+  const mark = parseSetMark(await c.req.json().catch(() => null))
+  if (!mark) return c.json({ error: 'Invalid set mark' }, 400)
+  if (c.req.method === 'POST') await store.save(mark)
+  else await store.remove(mark)
+  return c.body(null, 204)
 })
 
 export default app
