@@ -1,7 +1,9 @@
+import { coachProof } from './coach-proof'
 import { Agent, getAgentByName } from 'agents'
 import { drizzle } from 'drizzle-orm/d1'
 import { sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { Hono } from 'hono'
+import { reserveCoachBudget } from '../worker/coach-budget'
 import { parseSetMark, RoutineStore } from '../worker/routine-store'
 
 interface Env {
@@ -61,7 +63,7 @@ app.get('/fixture', async c => {
 app.all('/sets', async c => {
   const authorization = c.req.header('authorization')
   const accountId = ['alice', 'bob'].find(
-    actor => authorization === 'Bearer ' + c.env.RUN_ID + ':' + actor
+    actor => authorization === `Bearer ${c.env.RUN_ID}:${actor}`
   )
   if (!accountId) return c.json({ error: 'Unauthorized' }, 401)
   const store = new RoutineStore(c.env.DB, accountId)
@@ -74,6 +76,28 @@ app.all('/sets', async c => {
   if (c.req.method === 'POST') await store.save(mark)
   else await store.remove(mark)
   return c.body(null, 204)
+})
+
+// Local fixtures only. Identity, clock and policy are controlled by this server.
+app.post('/budget/:window?', async c => {
+  const accountId = ['alice', 'bob'].find(
+    actor => c.req.header('authorization') === `Bearer ${c.env.RUN_ID}:${actor}`
+  )
+  if (!accountId) return c.body(null, 401)
+  const body = await c.req.json<{ id: string; cost: number }>()
+  if (typeof body.id !== 'string' || !Number.isSafeInteger(body.cost) || body.cost <= 0) {
+    return c.body(null, 400)
+  }
+  const status = await reserveCoachBudget(c.env.DB, {
+    accountId, requestId: body.id, estimatedNanoDollars: body.cost,
+    limitNanoDollars: 1000, nowMs: Date.UTC(2026, 11, c.req.param('window') === 'next' ? 18 : 17),
+  })
+  return c.json({ status })
+})
+
+app.post('/coach-proof', async c => {
+  if (c.req.header('authorization') !== `Bearer ${c.env.RUN_ID}`) return c.body(null, 401)
+  return c.json(await coachProof(c.env.DB))
 })
 
 export default app

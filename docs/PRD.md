@@ -9,6 +9,10 @@ Adult recreational exercisers use one hosted Cloudflare PWA with private account
 - **Spartan Pro**: paid subscription. Includes the Lite tracker plus an AI coach grounded in the person's approved plan and saved history, natural-language questions and answers, weekly summaries, and reviewed adjustment proposals. The coach cannot silently rewrite a plan. Stripe exclusively handles card and Pix Automático in BRL. Validate cost limits and prices before launch.
 - Keep the product architecture ready to gate Pro capabilities by entitlement, but do not ship fake subscription or AI states. Establish data ownership, export, cancellation, deletion, and degraded behavior before taking payment.
 
+## Hosted Pro coach
+
+Only OpenRouter is permitted. Claude Haiku 5.5 is primary and GPT-6 Luna is the sole fallback. The server owns routing and spending limits. Lite remains usable without AI. See the [approved plan](superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md) for eligibility and failure handling.
+
 ## No-choice defaults
 - No "economic/balanced/advanced" model screen.
 - One LLM provider OpenRouter, with capability- and budget-aware automatic selection.

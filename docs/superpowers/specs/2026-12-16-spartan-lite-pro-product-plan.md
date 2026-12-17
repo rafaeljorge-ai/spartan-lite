@@ -58,6 +58,14 @@ Uma aplicação multiusuário na Cloudflare. Cada pessoa entra sem instalar infr
 4. **Aceite financeiro.** Mostrar preço, ciclo e renovação antes de confirmar. Vincular conta e cliente pelo servidor. Verificar assinatura do webhook sobre corpo original, deduplicar eventos e reconciliar com a Stripe. Testar repetição, eventos fora de ordem, recusa, expiração, estorno, disputa e cancelamento ao fim do período. Retorno do navegador não libera Pro.
 5. **Publicação.** Confirmar conta e domínio Cloudflare, validar destino específico para Workers, custos e restauração. Homologar com dados sintéticos. Exigir privacidade, suporte e limites medidos antes de clientes reais. Plano pago, IA faturável e cobranças reais exigem autorização de gasto ou operação aplicável.
 
+## Coach Pro aprovado em 17/12/2026
+
+Spartan Lite permanece sem IA. O Pro usa exclusivamente o OpenRouter e escolhe o modelo no servidor. O principal é [Claude Haiku 5.5](https://openrouter.ai/anthropic/claude-haiku-5.5). A única contingência é [GPT-6 Luna](https://openrouter.ai/openai/gpt-6-luna). O Haiku 4.5 e aliases variáveis ficam fora da lista.
+
+A consulta ao catálogo público em 17/12 confirmou a mesma tarifa padrão para ambos, US$ 0,10 por milhão de tokens de entrada e US$ 0,50 de saída. É uma referência por token. O custo por resposta depende do consumo e das tentativas. Revalidar os preços e a disponibilidade de rotas privadas antes de cada liberação.
+
+Aceite do incremento interno da issue #13. Com Pro vigente, consentimento e orçamento, consultar Haiku 5.5 primeiro. Simular indisponibilidade e provar uma única tentativa de Luna com nova reserva. Impedir envio sem autorização ou saldo, repetição da mesma tentativa e excesso de orçamento sob concorrência. Validar com dados sintéticos. A homologação real depende de conta, orçamento aprovado e avaliação de segurança do coach. Registrar e exportar manualmente deve continuar disponível quando a IA falhar.
+
 ## Fora do primeiro lançamento
 
 Telegram obrigatório, corrida, análise de fotos/refeições, exames, biblioteca clínica, ajustes automáticos, rede social, múltiplos coaches, métricas clínicas e promessa de disponibilidade sem validação. Mantê-los no roadmap condicionado ao aprendizado do beta.
