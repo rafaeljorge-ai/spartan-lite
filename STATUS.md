@@ -1,5 +1,11 @@
 # Spartan | 17/12/2026
 
+## PAUSADO em 18/12/2026
+
+Frente pausada por decisão do dono para respeitar o limite de 5 frentes ativas. O que está em produção segue no ar, sem mudança.
+
+**Próximo passo ao retomar:** reler este STATUS, o plano aprovado em `docs/superpowers/specs/` e o último PR integrado; conferir branches e worktrees abertas antes de continuar.
+
 [Plano aprovado](docs/superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Rafael aprovou Lite gratuito e Pro por assinatura em uma aplicação Cloudflare. Cobrança exclusivamente Stripe por cartão e Pix Automático. [Spartan Lite 0.3.0](https://spartan.mavik-ai-solutions.workers.dev) publicado em Cloudflare Workers e D1. Build c2e4733210d7, PR #21, tag v0.3.0. Sem alteração do plano da Cloudflare, cobrança ou IA.
 
 O gate local passou com 85 testes, compilação, Gitleaks, restauração lógica isolada, migrações, recarga, cota e jornada no Chromium. O GitGuardian passou. O Actions não iniciou por bloqueio de faturamento. A checagem equivalente passou localmente.
