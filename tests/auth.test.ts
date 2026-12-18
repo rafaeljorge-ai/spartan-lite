@@ -45,8 +45,13 @@ function memoryEnvironment() {
 }
 test('registration uses server identity and issues protected challenge cookie', async () => {
   const environment = memoryEnvironment()
-  const response = await authRoutes.request('https://spartan.example/register/options', {
+  const denied = await authRoutes.request('https://spartan.example/register/options', {
     method: 'POST', headers: { origin: env.APP_ORIGIN, 'content-type': 'application/json' }, body: '{}'
+  }, environment)
+  expect(denied.status).toBe(400)
+  expect(environment.challenges.size).toBe(0)
+  const response = await authRoutes.request('https://spartan.example/register/options', {
+    method: 'POST', headers: { origin: env.APP_ORIGIN, 'content-type': 'application/json' }, body: JSON.stringify({consent:'lite-v1'})
   }, environment)
   expect(response.status).toBe(200)
   const options = await response.json() as { challenge: string; rp: { id: string }; user: { id: string }; authenticatorSelection: { userVerification: string } }

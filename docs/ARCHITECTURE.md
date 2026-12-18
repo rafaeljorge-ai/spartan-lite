@@ -76,3 +76,9 @@ ADR-002 Cloudflare Agents SDK rather than Agno because TS/Workers native (pendin
 ADR-003 D1 + DO state; R2 optional only after no-payment Free activation tested.
 ADR-004 No mandatory email; recovery by independently verified recovery codes.
 ADR-005 PWA first; Telegram optional, shared backend.
+
+## Hosted Lite 0.3.0
+
+The first production release uses a separate Workers entry point and the same React assets. Only the approved HTTPS origin enters the account UI in production. The public flow requires adult consent for personal tracking. WebAuthn challenges last five minutes, and session cookies last seven days. D1 holds account-scoped records and immutable plan snapshots. The session determines the account. The database serializes the pilot limit, write budget and erasure. Export and deletion remain outside the daily write quota. Account deletion revokes credentials, recovery proof and sessions. The device owner manages the local passkey.
+
+For maintainers only, run the gate and merge before using `python3 scripts/workers.py publish` from clean main. The script validates the approved Worker, account and D1, checks for a recovery bookmark, applies migrations and builds before the first deploy. It refuses to replace an existing Worker. No secrets belong in Git. The default Wrangler config is a demonstration and must not be deployed. D1 Time Travel on Free provides a seven-day recovery window. The gate exercises a logical restore into separate SQLite memory with fictitious records. Restoring a real D1 database requires separate approval and reconciliation of erasure requests. On a failed first release, disable only the Spartan workers.dev route and preserve D1 for diagnosis. On subsequent releases use an earlier compatible Worker version. Check Workers CPU, requests, errors and D1 rows in the Cloudflare dashboard. Never auto-upgrade.

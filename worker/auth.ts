@@ -80,6 +80,9 @@ authRoutes.use('*', async (c, next) => {
     const content = await c.req.text()
     if (new TextEncoder().encode(content).byteLength > 32768) return c.body(null, 413)
     // The platform supplies CF-Connecting-IP. Loopback tests share one bucket.
+    await c.env.DB.prepare('DELETE FROM auth_sessions WHERE expires_at <= ?').bind(Date.now()).run()
+    await c.env.DB.prepare('DELETE FROM auth_recovery_intents WHERE NOT EXISTS (SELECT 1 FROM auth_challenges WHERE auth_challenges.challenge = auth_recovery_intents.challenge AND expires_at > ?)').bind(Date.now()).run()
+    await c.env.DB.prepare('DELETE FROM auth_challenges WHERE expires_at <= ?').bind(Date.now()).run()
     const ip = c.req.header('cf-connecting-ip') || 'local'
     const bucket = await hash(`${ip}:${Math.floor(Date.now() / 60000)}`)
     const rate = await c.env.DB.prepare(
@@ -94,7 +97,12 @@ authRoutes.get('/session', async c => c.json({ authenticated: !!await sessionAcc
 for (const kind of ['register', 'login'] as const) {
   authRoutes.post(`/${kind}/options`, async c => {
     const body = await c.req.json().catch(() => null)
-    if (!body || Array.isArray(body) || typeof body !== 'object' || Object.keys(body).length) return c.body(null, 400)
+    if (!body || Array.isArray(body) || typeof body !== 'object') return c.body(null, 400)
+    if (kind === 'register' && origin(c).protocol === 'https:') {
+      if (!('consent' in body) || body.consent !== 'lite-v1' || Object.keys(body).length !== 1) return c.body(null, 400)
+      const full = await c.env.DB.prepare('SELECT 1 FROM auth_accounts LIMIT 1 OFFSET 99').first()
+      if (full) return c.body(null, 409)
+    } else if (Object.keys(body).length) return c.body(null, 400)
     const rpID = origin(c).hostname
     if (kind === 'register') {
       const accountId = crypto.randomUUID()
@@ -125,6 +133,7 @@ authRoutes.post('/register/verify', async c => {
     const recoveryCode = randomToken()
     await c.env.DB.batch([
       c.env.DB.prepare('INSERT INTO auth_accounts (id, created_at) VALUES (?, ?)').bind(challenge.account_id, Date.now()),
+      c.env.DB.prepare('INSERT INTO account_consent (account_id, notice, accepted_at) VALUES (?, ?, ?)').bind(challenge.account_id, origin(c).protocol === 'https:' ? 'lite-v1' : 'local-test', Date.now()),
       c.env.DB.prepare('INSERT INTO auth_recovery (account_id, code_hash) VALUES (?, ?)').bind(challenge.account_id, await hash(recoveryCode)),
       c.env.DB.prepare('INSERT INTO auth_credentials (id, account_id, public_key, counter, transports) VALUES (?, ?, ?, ?, ?)')
         .bind(credential.id, challenge.account_id, bytesToText(credential.publicKey), credential.counter, JSON.stringify(credential.transports ?? [])),
@@ -222,4 +231,18 @@ authRoutes.post('/logout', async c => {
   if (token) await c.env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash = ?').bind(await hash(token)).run()
   deleteCookie(c, sessionCookie, cookieOptions)
   return c.json({ authenticated: false })
+})
+authRoutes.delete('/account', async c => {
+  const body = await c.req.json().catch(() => null)
+  if (!body || typeof body!=='object' || !('confirm' in body) || body.confirm !== 'DELETE') return c.body(null, 400)
+  const account = await sessionAccount(c)
+  if (!account) return c.body(null, 401)
+  const token = getCookie(c, sessionCookie)
+  if (!token) return c.body(null, 401)
+  const result = await c.env.DB.prepare(
+    'DELETE FROM auth_accounts WHERE id = ? AND EXISTS (SELECT 1 FROM auth_sessions WHERE account_id = ? AND token_hash = ? AND expires_at > ?)'
+  ).bind(account, account, await hash(token), Date.now()).run()
+  if (!result.meta.changes) return c.body(null, 401)
+  deleteCookie(c, sessionCookie, cookieOptions)
+  return c.json({authenticated:false})
 })

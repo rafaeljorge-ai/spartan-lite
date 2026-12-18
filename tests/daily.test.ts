@@ -55,7 +55,7 @@ test("upserts bind authenticated account and preserve independent record keys", 
 			bind: (...values: unknown[]) => {
 				calls.push([sql, ...values]);
 				return {
-					run: async () => ({ success: true }),
+					run: async () => ({ success: true, meta: { changes: 1 } }),
 					all: async () => ({ results: [] }),
 				};
 			},
@@ -79,9 +79,9 @@ test("upserts bind authenticated account and preserve independent record keys", 
 		expect(response.status).toBe(200);
 	}
 	expect(calls.map((call) => call.slice(1))).toEqual([
-		["a", "2026-12-17", "set", "squat-1", 1],
-		["a", "2026-12-17", "meal", "cafe", 1],
-		["b", "2026-12-17", "water", "entry", 250],
+		["a", "2026-12-17", "set", "squat-1", 1, "a"],
+		["a", "2026-12-17", "meal", "cafe", 1, "a"],
+		["b", "2026-12-17", "water", "entry", 250, "b"],
 	]);
 	expect(
 		calls.every((call) =>
@@ -107,4 +107,46 @@ test("upserts bind authenticated account and preserve independent record keys", 
 		env,
 	);
 	expect(calls.at(-1)?.slice(1)).toEqual(["b"]);
+});
+test("writes refuse readiness after the authenticated account was deleted", async () => {
+	const sql: string[] = [];
+	const db = {
+		prepare: (statement: string) => {
+			sql.push(statement);
+			return { bind: () => ({ run: async () => ({ meta: { changes: 0 } }) }) };
+		},
+	} as unknown as D1Database;
+	const env = { APP_ORIGIN: "https://spartan.invalid", DB: db };
+	const headers = { "X-Fixture-Account": "removed", Origin: env.APP_ORIGIN };
+	const response = await dailyRoutes.request(
+		"/",
+		{
+			method: "POST",
+			headers,
+			body: JSON.stringify({
+				day: "2026-12-17",
+				kind: "set",
+				item: "squat-1",
+				value: 1,
+			}),
+		},
+		env,
+	);
+	expect(response.status).toBe(409);
+	expect(sql[0]).toContain("EXISTS(SELECT 1 FROM auth_accounts WHERE id = ?)");
+	const plan = {
+		waterGoal: 2000,
+		exercises: ["squat", "row", "press"].map((id) => ({
+			id,
+			name: "Exemplo",
+			detail: "3 séries",
+		})),
+	};
+	const changed = await dailyRoutes.request(
+		"/plan",
+		{ method: "PUT", headers, body: JSON.stringify({ version: 0, plan }) },
+		env,
+	);
+	expect(changed.status).toBe(409);
+	expect(sql[1]).toContain("EXISTS(SELECT 1 FROM auth_accounts WHERE id = ?)");
 });

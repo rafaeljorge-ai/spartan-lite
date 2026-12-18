@@ -4,6 +4,7 @@ import {
 } from "@simplewebauthn/browser";
 import { useEffect, useState, useRef } from "react";
 import { ArrowRight, KeyRound } from "lucide-react";
+import { published, Privacy } from "./Privacy";
 import App from "./App";
 import "./lite.css";
 
@@ -21,6 +22,7 @@ async function auth<T = { authenticated: boolean; recoveryCode?: string }>(
 					body: JSON.stringify(data),
 				}),
 	});
+	if (response.status === 409) throw new Error("full");
 	if (!response.ok) throw new Error("auth");
 	return response.json() as Promise<T>;
 }
@@ -31,6 +33,7 @@ export default function Lite() {
 		"check" | "welcome" | "recover" | "account" | "code" | "offline"
 	>("check");
 	const [code, setCode] = useState("");
+	const [consent, setConsent] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
 	useEffect(() => {
@@ -56,12 +59,24 @@ export default function Lite() {
 			window.removeEventListener("pageshow", resume);
 		};
 	}, []);
-	async function perform(action: "login" | "register" | "recover" | "logout") {
+	async function perform(
+		action: "login" | "register" | "recover" | "logout" | "erase",
+	) {
 		if (busy) return;
 		setBusy(true);
 		setError("");
 		try {
-			if (action === "logout") {
+			if (action === "erase") {
+				const res = await fetch("/api/auth/account", {
+					method: "DELETE",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ confirm: "DELETE" }),
+				});
+				if (!res.ok) throw new Error("erase");
+				setConsent(false);
+				setScreen("welcome");
+			} else if (action === "logout") {
+				setConsent(false);
 				await auth("logout", {});
 				setScreen("welcome");
 			} else {
@@ -77,7 +92,11 @@ export default function Lite() {
 									Parameters<typeof startRegistration>[0]["optionsJSON"]
 								>(
 									action + "/options",
-									action === "recover" ? { code: code.trim() } : {},
+									action === "recover"
+										? { code: code.trim() }
+										: published && action === "register"
+											? { consent: "lite-v1" }
+											: {},
 								),
 							});
 				const data = await auth(action + "/verify", credential);
@@ -86,11 +105,15 @@ export default function Lite() {
 				setScreen(data.recoveryCode ? "code" : "account");
 			}
 			channel.current?.postMessage("changed");
-		} catch {
+		} catch (e) {
 			setError(
-				action === "logout"
-					? "Não foi possível sair. Tente de novo."
-					: "Não foi possível concluir. Confira a chave ou o código e tente novamente.",
+				e instanceof Error && e.message === "full"
+					? "O piloto atingiu o limite de contas. Se já tem uma, entre com sua chave."
+					: action === "erase"
+						? "Não foi possível confirmar a exclusão. Entre novamente e confira."
+						: action === "logout"
+							? "Não foi possível sair. Tente de novo."
+							: "Não foi possível concluir. Confira a chave ou o código e tente novamente.",
 			);
 		} finally {
 			setBusy(false);
@@ -100,7 +123,10 @@ export default function Lite() {
 		return (
 			<>
 				{error && <p role="alert">{error}</p>}
-				<App logout={() => void perform("logout")} />
+				<App
+					eraseAccount={() => void perform("erase")}
+					logout={() => void perform("logout")}
+				/>
 			</>
 		);
 	return (
@@ -205,10 +231,24 @@ export default function Lite() {
 							</>
 						) : (
 							<>
+								{published && (
+									<>
+										<Privacy />
+										<label className="consent">
+											<input
+												type="checkbox"
+												checked={consent}
+												onChange={(e) => setConsent(e.target.checked)}
+											/>
+											Sou maior de 18 anos e autorizo o armazenamento dos meus
+											dados de rotina e saúde para acompanhar meu progresso.
+										</label>
+									</>
+								)}
 								<button
 									type="button"
 									className="primary"
-									disabled={busy}
+									disabled={busy || (published && !consent)}
 									onClick={() => perform("register")}
 								>
 									Criar conta gratuita{" "}
@@ -241,8 +281,9 @@ export default function Lite() {
 					</>
 				)}
 				<p className="fine-print">
-					Teste local com dados fictícios. Os registros são removidos ao
-					encerrar o servidor de teste.
+					{published
+						? "Lite gratuito. Use a chave de acesso do seu dispositivo para entrar."
+						: "Teste local com dados fictícios. Os registros são removidos ao encerrar o servidor de teste."}
 				</p>
 			</section>
 		</main>

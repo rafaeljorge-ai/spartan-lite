@@ -122,3 +122,31 @@
 		mask-image: linear-gradient(150deg, transparent 30%, black 60%);
 	}
 }
+.privacy,
+.consent {
+	font-size: 0.875rem;
+	line-height: 1.45;
+}
+.privacy summary {
+	cursor: pointer;
+	font-weight: 600;
+	padding: 12px 0;
+}
+.privacy p {
+	margin-bottom: 12px;
+}
+.consent {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+}
+.lite-access .consent input {
+	width: 22px;
+	height: 22px;
+	flex-shrink: 0;
+	accent-color: var(--sl-action);
+	margin: 0;
+}
+.settings-panel .erase {
+	color: var(--sl-error);
+}

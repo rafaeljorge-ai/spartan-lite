@@ -5,7 +5,7 @@ test('health reports just build identity and liveness', async () => {
   const response = await app.request('/api/health')
   expect(response.status).toBe(200)
   expect(await response.json()).toEqual({
-    ok: true, version: '0.2.0', build: expect.any(String)
+    ok: true, version: '0.3.0', build: expect.any(String)
   })
 })
 

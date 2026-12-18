@@ -14,9 +14,13 @@ Issue #13, decisão final de 17/12. Claude Haiku 5.5 primeiro, GPT-6 Luna como �
 
 Próxima entrega hospedada: validar destino e permissões e provisionar D1 em homologação. Não usar as configurações de teste para produção. Verificar migrações e restauração, isolamento, cota, privacidade, autenticação em aparelhos físicos, rotina personalizável e fluxo completo antes do beta Lite. A Stripe não bloqueia o Lite. O verificador atual exige SSH e Coolify e precisa de suporte específico a Workers, sem simular uma VPS. O protótipo usa dados simulados. O PR #8 integrou a identidade. O PR #10 validou migrações apenas no Worker local de testes.
 
+## Candidata 0.3.0, issue #20
+
+Rafael em 17/12/2026 autorizou “Mantém esse padrão e arrocha no desenvolvimento até o final e deploya o Spartan Lite na Cloudflare.” Escopo do piloto gratuito em spartan.mavik-ai-solutions.workers.dev, sem Pro e sem gasto novo. Não foi declarado prazo nem revogação. O verificador passou a conferir a zona e o subdomínio de Workers e recusou um destino divergente. Banco spartan-lite-prod criado sem migração destrutiva. Time Travel respondeu. Publicação e jornada remota pendentes de prova.
+
 ## Prévia visual da issue #18
 
-Branch codex/spartan-preview, em avaliação. Entrada, navegação e painel de treino revisados. Chromium local confirmou temas claro e escuro de 320 a 1440 px, acesso à próxima série e revisão no fim do treino. Sem deploy. A cópia no SSD foi interrompida durante a edição em codex/spartan-ui. Preservar eventuais alterações locais e comparar com a prévia antes de sincronizar.
+PR #19 integrado em 6dc3e43 após aprovação de Rafael. Entrada, navegação e painel de treino revisados. Chromium local confirmou temas claro e escuro de 320 a 1440 px, acesso à próxima série e revisão no fim do treino. Sem deploy. A cópia anterior à recuperação ficou preservada no stash Spartan UI interrupted SSD before PR 19.
 
 ## Histórico do piloto de instalação independente
 

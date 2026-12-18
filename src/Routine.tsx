@@ -13,9 +13,10 @@ import {
 	Utensils,
 } from "lucide-react";
 import "./routine.css";
+import PlanEditor from "./PlanEditor";
 import { useDaily } from "./useDaily";
 
-const exercises = [
+const exampleExercises = [
 	{
 		id: "squat",
 		name: "Agachamento livre",
@@ -65,6 +66,9 @@ const questions: { id: Question; label: string }[] = [
 export default function Routine({ hosted = false }: { hosted?: boolean }) {
 	const daily = useDaily(hosted);
 	const [confirmDelete, setConfirmDelete] = useState(false);
+	const exercises =
+		hosted && daily.plan ? daily.plan.exercises : exampleExercises;
+	const planPrefix = hosted && daily.plan ? "p" + daily.plan.version + "_" : "";
 	const [demoSets, setSets] = useState<string[]>([]);
 	const [lastSets, setLastSets] = useState<string[][]>([]);
 	const [demoMeals, setDoneMeals] = useState<string[]>([]);
@@ -74,8 +78,15 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 	const [question, setQuestion] = useState<Question>("resumo");
 	const sets = hosted
 		? daily.current
-				.filter((r) => r.kind === "set" && r.value === 1)
-				.map((r) => r.item)
+				.filter(
+					(r) =>
+						r.kind === "set" &&
+						r.value === 1 &&
+						(planPrefix
+							? r.item.startsWith(planPrefix)
+							: !/^p[0-9]+_/.test(r.item)),
+				)
+				.map((r) => r.item.slice(planPrefix.length))
 		: demoSets;
 	const doneMeals = hosted
 		? daily.current
@@ -91,7 +102,7 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 		: demoSleep;
 	const sleepHours = hosted && sleep !== null ? sleep / 60 : sleep;
 	const totalWater = water.reduce((sum, amount) => sum + amount, 0);
-	const waterGoal = 2000;
+	const waterGoal = hosted && daily.plan ? daily.plan.waterGoal : 2000;
 	const history = daily.rows.filter((row) => row.value > 0);
 	const progress = Math.round((sets.length / 9) * 100);
 	const nextSet = exercises
@@ -116,7 +127,7 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 				: `${doneMeals.length < 4 ? `Faltam ${4 - doneMeals.length} refeições para marcar. ` : "As quatro refeições estão marcadas. "}${totalWater < waterGoal ? `Restam ${waterGoal - totalWater} ml para a meta fictícia de água. ` : "A meta fictícia de água foi atingida. "}${sleep === null ? "Você também pode selecionar seu sono." : "Seu sono já está registrado."}`;
 	function toggleSet(id: string) {
 		if (hosted) {
-			void daily.write("set", id, sets.includes(id) ? 0 : 1);
+			void daily.write("set", planPrefix + id, sets.includes(id) ? 0 : 1);
 			return;
 		}
 		setLastSets((history) => [...history, sets]);
@@ -138,7 +149,11 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 			<div className="rt-heading">
 				<h1>Minha rotina</h1>
 				<span className="rt-preview">
-					{hosted ? "Teste local" : "Simulação"}
+					{hosted
+						? location.hostname === "localhost"
+							? "Teste local"
+							: "Lite gratuito"
+						: "Simulação"}
 				</span>
 			</div>
 			<section className="rt-overview" aria-label="Resumo do dia">
@@ -158,7 +173,11 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 					</g>
 				</svg>
 				<div className="rt-overview-main">
-					<span className="rt-overview-label">TREINO DE EXEMPLO · A</span>
+					<span className="rt-overview-label">
+						{hosted && daily.plan
+							? "MEU TREINO · V" + daily.plan.version
+							: "TREINO DE EXEMPLO · A"}
+					</span>
 					<h2>Treino de força</h2>
 					<p>
 						{nextSet
@@ -237,7 +256,15 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 								<Dumbbell size={19} />
 								<h2 id="rt-training-title">Seu treino</h2>
 							</div>
-							<span className="rt-tag">Exemplo A</span>
+							{hosted && (
+								<PlanEditor
+									plan={daily.plan}
+									exercises={exercises}
+									busy={daily.busy}
+									save={daily.savePlan}
+								/>
+							)}
+							{!hosted && <span className="rt-tag">Exemplo A</span>}
 						</div>
 						<p className="rt-training-instruction">
 							Toque na série para concluir. Toque de novo para desfazer.
@@ -295,8 +322,9 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 							</button>
 						</div>
 						<p className="rt-footnote">
-							Treino ilustrativo, sem personalização. Use apenas dados fictícios
-							nesta prévia.
+							{hosted && daily.plan
+								? "Plano definido por você. Cada exercício tem três séries. Confira seu treino com um profissional."
+								: "Treino ilustrativo. Edite o plano com seu treino e meta de água."}
 						</p>
 					</section>
 					<div className="rt-side">
@@ -360,7 +388,10 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 									<Droplets size={19} />
 									<h2 id="rt-water-title">Água</h2>
 								</div>
-								<span className="rt-tag">Meta fictícia: 2 L</span>
+								<span className="rt-tag">
+									{hosted && daily.plan ? "Meta pessoal" : "Meta de exemplo"} ·{" "}
+									{(waterGoal / 1000).toLocaleString("pt-BR")} L
+								</span>
 							</div>
 							<div className="rt-water-value">
 								<strong data-testid="water-total" aria-live="polite">
@@ -374,7 +405,7 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 								</span>
 							</div>
 							<progress
-								aria-label="Progresso da meta fictícia de água"
+								aria-label="Progresso da meta de água"
 								value={Math.min(totalWater, waterGoal)}
 								max={waterGoal}
 							/>
@@ -513,13 +544,19 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 						<summary>Histórico</summary>
 						{history.length ? (
 							history.map((row) => {
-								const [key, num] = row.item.split("-");
+								const version = /^p([0-9]+)_/.exec(row.item);
+								const [key, num] = row.item.replace(/^p[0-9]+_/, "").split("-");
+								const oldExercises = version
+									? (daily.plans.find((p) => p.version === Number(version[1]))
+											?.exercises ?? [])
+									: exampleExercises;
 								const title =
 									row.kind === "set"
-										? (exercises.find((ex) => ex.id === key)?.name ??
+										? (oldExercises.find((ex) => ex.id === key)?.name ??
 												"Exercício") +
 											" · série " +
-											num
+											num +
+											(version ? " · v" + version[1] : " · exemplo")
 										: row.kind === "meal"
 											? (meals.find((meal) => meal.id === row.item)?.label ??
 												"Refeição")
@@ -638,7 +675,7 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 			<p className="rt-disclaimer">
 				<Check size={14} />
 				{hosted
-					? "Seus registros ficam vinculados à sua conta. Treino e meta de água são exemplos sem personalização."
+					? "Seus registros ficam vinculados à sua conta. As versões anteriores do plano ficam no arquivo de exportação."
 					: "Tudo fica apenas nesta página e é apagado ao atualizar. Nenhuma conta, envio ou cobrança."}
 			</p>
 		</div>
