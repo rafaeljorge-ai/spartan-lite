@@ -10,7 +10,7 @@ function environment(ready = true) {
 			prepare: () => ({
 				first: async () => {
 					if (!ready) throw new Error("schema missing");
-					return { version: 6 };
+					return { version: 8 };
 				},
 			}),
 		} as unknown as D1Database,
@@ -64,4 +64,31 @@ test("malformed session remains anonymous", async () => {
 		environment(),
 	);
 	expect(await response.json()).toEqual({ authenticated: false });
+});
+test("account erasure requires explicit confirmation and the owner's active session", async () => {
+	for (const [body, status] of [
+		[{}, 400],
+		[{ confirm: "DELETE" }, 401],
+	] as const) {
+		const response = await app.request(
+			origin + "/api/auth/account",
+			{
+				method: "DELETE",
+				headers: { origin, "content-type": "application/json" },
+				body: JSON.stringify(body),
+			},
+			{
+				...environment(),
+				DB: {
+					prepare: () => ({
+						bind: () => ({
+							run: async () => ({}),
+							first: async () => ({ count: 1 }),
+						}),
+					}),
+				} as unknown as D1Database,
+			},
+		);
+		expect(response.status).toBe(status);
+	}
 });

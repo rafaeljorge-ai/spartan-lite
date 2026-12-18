@@ -58,6 +58,12 @@ export function useDaily(hosted: boolean) {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ day, kind, item, value }),
 			});
+			if (response.status === 429) {
+				setError(
+					"Limite diário de 120 alterações atingido. A contagem reinicia à meia-noite UTC.",
+				);
+				return;
+			}
 			if (!response.ok) throw new Error("save");
 			await refresh();
 		} catch {
@@ -77,6 +83,12 @@ export function useDaily(hosted: boolean) {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ version: plan?.version ?? 0, plan: next }),
 			});
+			if (response.status === 429) {
+				setError(
+					"Limite de 120 alterações por dia ou 250 versões por conta atingido.",
+				);
+				return false;
+			}
 			if (!response.ok) throw new Error("save");
 			await refresh();
 			return true;

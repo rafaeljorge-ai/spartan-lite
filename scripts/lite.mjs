@@ -90,6 +90,12 @@ try {
       await fresh.getByText('Confirmar exclusão').click()
       await erased
       assert.equal((await (await fresh.request.get(base+'/api/daily/export')).json()).records.length,0)
+      await fresh.getByRole('button',{name:'Configurações'}).click()
+      await fresh.getByText('Excluir minha conta',{exact:true}).click()
+      assert.equal((await fresh.request.get(base+'/api/daily')).status(),200)
+      await fresh.getByText('Excluir conta definitivamente').click()
+      await fresh.getByText('Criar conta gratuita').waitFor()
+      assert.equal((await fresh.request.get(base+'/api/daily')).status(),401)
       await fresh.close()
       console.log('Recovery, old credentials denied, data preserved, confirmed delete OK')
     }
@@ -122,6 +128,13 @@ try {
       await page.getByText('Treino fictício editado · série 1 · v1',{exact:false}).waitFor()
       const beforeDelete=await (await page.request.get(base+'/api/daily/export')).json()
       assert.equal(beforeDelete.plans.length,2)
+      let status=200
+      for(let i=0;i<=120 && status===200;i++){
+        status=(await page.request.post(base+'/api/daily',{headers:{origin:base},data:{day:'2026-12-17',kind:'meal',item:'cafe',value:1}})).status()
+      }
+      assert.equal(status,429)
+      assert.equal((await page.request.get(base+'/api/daily/export')).status(),200)
+      console.log('Local quota 429, export available')
       const erased=page.waitForResponse(r=>r.request().method()==='DELETE'&&r.ok())
       await button('Excluir meus registros').click()
       await button('Confirmar exclusão').click()

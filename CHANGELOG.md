@@ -1,8 +1,11 @@
 # Changelog
 
-## Em desenvolvimento
+## 0.3.0
 
-### Lite em teste local
+### Spartan Lite
+
+- Personalize os três exercícios e sua meta de água. Consulte o histórico de cada versão.
+- Marque uma série com um toque e desfaça pelo mesmo botão.
 
 - Veja a próxima série no resumo do dia e vá direto a ela com o botão de treino.
 

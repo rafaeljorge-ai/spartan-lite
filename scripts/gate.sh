@@ -7,6 +7,8 @@ npm test
 npm run check
 gitleaks dir . --redact --no-banner
 npm run build
+python3 scripts/workers.py dry-run
+python3 scripts/restore-check.py
 bash scripts/persistence.sh
 node scripts/smoke.mjs
 bash scripts/lite.sh

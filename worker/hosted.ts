@@ -16,9 +16,9 @@ app.use("*", async (c, next) => {
 app.get("/api/health", async (c) => {
 	try {
 		const schema = await c.env.DB.prepare(
-			"SELECT version FROM hosted_schema WHERE version = 6 AND EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'auth_sessions') AND EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'daily_records')",
+			"SELECT version FROM hosted_schema WHERE version = 8 AND EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'auth_sessions') AND EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'daily_records') AND EXISTS (SELECT 1 FROM sqlite_master WHERE name = 'routine_plans') AND EXISTS (SELECT 1 FROM sqlite_master WHERE name = 'account_consent')",
 		).first<{ version: number }>();
-		if (schema?.version !== 6 || !/^[a-zA-Z0-9._-]{1,64}$/.test(c.env.BUILD_ID))
+		if (schema?.version !== 8 || !/^[a-zA-Z0-9._-]{1,64}$/.test(c.env.BUILD_ID))
 			throw new Error("Not ready");
 		return c.json({ ok: true, version, build: c.env.BUILD_ID });
 	} catch {

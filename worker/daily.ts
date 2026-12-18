@@ -37,6 +37,16 @@ export function parseDaily(input: unknown): Daily | null {
 		value > (v.kind === "water" ? 2000 : v.kind === "sleep" ? 1440 : 1)
 	)
 		return null;
+	if (
+		v.kind === "set" &&
+		!/^(p[1-9][0-9]{0,2}_)?(squat|row|press)-[123]$/.test(v.item)
+	)
+		return null;
+	if (
+		v.kind === "meal" &&
+		!["cafe", "almoco", "lanche", "jantar"].includes(v.item)
+	)
+		return null;
 	if (v.kind === "sleep" && v.item !== "night") return null;
 	return v as Daily;
 }
@@ -63,6 +73,11 @@ export const dailyRoutes = new Hono<{
 	Bindings: { DB: D1Database; APP_ORIGIN: string };
 	Variables: { account: string };
 }>();
+dailyRoutes.onError((err, c) => {
+	if (err.message.includes("daily_limit"))
+		return c.json({ error: "daily_limit" }, 429);
+	return c.json({ error: "unavailable" }, 503);
+});
 dailyRoutes.use("*", async (c, next) => {
 	c.header("Cache-Control", "no-store");
 	const account = await sessionAccount(c);
@@ -130,6 +145,7 @@ dailyRoutes.put("/plan", async (c) => {
 		Number(body.version) < 0
 	)
 		return c.json({ error: "invalid" }, 400);
+	if (Number(body.version) >= 250) return c.json({ error: "plan_limit" }, 429);
 	const plan = parsePlan(body.plan);
 	if (!plan) return c.json({ error: "invalid" }, 400);
 	const result = await c.env.DB.prepare(
@@ -145,7 +161,7 @@ dailyRoutes.put("/plan", async (c) => {
 			c.get("account"),
 		)
 		.run();
-	if (result.meta.changes !== 1) return c.json({ error: "conflict" }, 409);
+	if (result.meta.changes < 1) return c.json({ error: "conflict" }, 409);
 	return c.json({ saved: true });
 });
 dailyRoutes.post("/", async (c) => {
@@ -172,7 +188,7 @@ dailyRoutes.post("/", async (c) => {
 			c.get("account"),
 		)
 		.run();
-	if (written.meta.changes !== 1) return c.json({ error: "account" }, 409);
+	if (written.meta.changes < 1) return c.json({ error: "account" }, 409);
 	return c.json({ saved: true });
 });
 dailyRoutes.delete("/", async (c) => {

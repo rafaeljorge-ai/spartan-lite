@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import changelog from "../CHANGELOG.md?raw";
 
+import { published, Privacy } from "./Privacy";
 import Routine from "./Routine";
 type Health =
 	| { state: "loading" }
@@ -44,7 +45,14 @@ function publicNotes(source: string) {
 		.trim();
 }
 
-export default function App({ logout }: { logout?: () => void }) {
+export default function App({
+	logout,
+	eraseAccount,
+}: {
+	logout?: () => void;
+	eraseAccount?: () => void;
+}) {
+	const [confirmErase, setConfirmErase] = useState(false);
 	const hosted = Boolean(logout);
 	const [screen, setScreen] = useState("coach");
 	const [setup, setSetup] = useState(false);
@@ -96,6 +104,7 @@ export default function App({ logout }: { logout?: () => void }) {
 	}, [attempt]);
 
 	function navigate(next: string) {
+		setConfirmErase(false);
 		setScreen(next);
 		setSetup(false);
 		requestAnimationFrame(() => {
@@ -325,6 +334,46 @@ export default function App({ logout }: { logout?: () => void }) {
 										>
 											Sair da conta
 										</button>
+										<div className="settings-divider" />
+										<div>
+											{published && <Privacy />}
+											<h2>Excluir conta</h2>
+											<p>
+												Apaga permanentemente seus registros, planos e acesso ao
+												Spartan.
+											</p>
+										</div>
+										<div>
+											{confirmErase ? (
+												<>
+													<button
+														type="button"
+														className="secondary erase"
+														onClick={() => {
+															setConfirmErase(false);
+															eraseAccount?.();
+														}}
+													>
+														Excluir conta definitivamente
+													</button>
+													<button
+														type="button"
+														className="text-button"
+														onClick={() => setConfirmErase(false)}
+													>
+														Cancelar
+													</button>
+												</>
+											) : (
+												<button
+													type="button"
+													className="secondary erase"
+													onClick={() => setConfirmErase(true)}
+												>
+													Excluir minha conta
+												</button>
+											)}
+										</div>
 									</>
 								) : (
 									<>
@@ -431,8 +480,9 @@ export default function App({ logout }: { logout?: () => void }) {
 						)}
 				</div>
 				<p className="fine-print">
-					Protótipo local. Instalação, persistência e uso real ainda precisam de
-					validação.
+					{published
+						? "Spartan Lite gratuito"
+						: "Protótipo local. Use apenas registros fictícios."}
 				</p>
 			</dialog>
 		</div>

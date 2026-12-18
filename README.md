@@ -1,6 +1,8 @@
 # Spartan
 
-**Local prototype.** The approved product is a Cloudflare-hosted PWA with free Lite accounts and paid Pro subscriptions. No hosted service or live billing is available yet. Lite remains open source.
+Spartan Lite is the free, manual edition for individual accounts. The production target is [Spartan](https://spartan.mavik-ai-solutions.workers.dev). See [STATUS](STATUS.md) for verified availability. A passkey and a one-time recovery code protect each account. No subscription, billing or AI is enabled. The pilot supports 100 accounts, three exercises with three sets, 120 daily changes per account (UTC), and 250 saved plan versions. The first routine is illustrative. Use the plan editor to adapt names, instructions and water goal. A network connection is required.
+
+The hosted bundle uses worker/hosted.ts and the approved origin. The root on local development servers is a demonstration. Never publish the default development config. See [architecture](docs/ARCHITECTURE.md) for the first release procedure.
 
 ## Free Lite rehearsal
 
