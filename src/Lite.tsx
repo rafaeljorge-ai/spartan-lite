@@ -3,7 +3,7 @@ import {
 	startAuthentication,
 } from "@simplewebauthn/browser";
 import { useEffect, useState, useRef } from "react";
-import { KeyRound } from "lucide-react";
+import { ArrowRight, KeyRound } from "lucide-react";
 import App from "./App";
 import "./lite.css";
 
@@ -105,13 +105,39 @@ export default function Lite() {
 		);
 	return (
 		<main className="lite-access">
-			<section className="panel">
+			<div className="access-art">
 				<div className="brand">
 					<img src="/brand/icone.svg" width="42" height="42" alt="" />
 					<span>
 						Spartan <small>Lite</small>
 					</span>
 				</div>
+				<svg
+					className="lane-art"
+					aria-hidden="true"
+					viewBox="0 0 640 700"
+					preserveAspectRatio="xMidYMid slice"
+				>
+					<g transform="rotate(35 320 350)" fill="none">
+						{Array.from({ length: 21 }, (_, i) => i * 10).map((offset) => (
+							<rect
+								key={offset}
+								x={92 + offset}
+								y={-250 + offset}
+								width={456 - offset * 2}
+								height={1190 - offset * 2}
+								rx={228 - offset}
+								stroke="currentColor"
+								strokeOpacity={offset === 80 ? 1 : 0.15 + offset * 0.0016}
+								strokeWidth={offset === 80 ? 5 : 1.2}
+							/>
+						))}
+						<circle cx="468" cy="328" r="12" fill="currentColor" />
+					</g>
+				</svg>
+				<img className="access-mark" src="/brand/simbolo.svg" alt="" />
+			</div>
+			<section className="panel">
 				{screen === "check" ? (
 					<p role="status">Verificando sua conta…</p>
 				) : screen === "offline" ? (
@@ -150,12 +176,12 @@ export default function Lite() {
 						<h1>
 							{screen === "recover"
 								? "Recuperar conta"
-								: "Seu treino continua aqui."}
+								: "Seu treino, série por série."}
 						</h1>
 						<p>
 							{screen === "recover"
 								? "Use o código de recuperação para trocar sua chave. As sessões anteriores serão encerradas."
-								: "Registre séries, refeições, água e sono. Volte de onde parou com a chave de acesso do seu dispositivo."}
+								: "Marque cada série e acompanhe suas refeições, hidratação e sono no mesmo lugar."}
 						</p>
 						{screen === "recover" ? (
 							<>
@@ -185,7 +211,8 @@ export default function Lite() {
 									disabled={busy}
 									onClick={() => perform("register")}
 								>
-									Criar conta gratuita
+									Criar conta gratuita{" "}
+									<ArrowRight size={19} aria-hidden="true" />
 								</button>
 								<button
 									type="button"

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import {
 	ArrowUpRight,
 	Check,
@@ -94,6 +94,11 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 	const waterGoal = 2000;
 	const history = daily.rows.filter((row) => row.value > 0);
 	const progress = Math.round((sets.length / 9) * 100);
+	const nextSet = exercises
+		.flatMap(({ id, name }) =>
+			[1, 2, 3].map((number) => ({ id: id + "-" + number, name, number })),
+		)
+		.find((item) => !sets.includes(item.id));
 	const average =
 		[...sleepHistory, ...(sleep === null ? [] : [sleep])].reduce(
 			(sum, hours) => sum + hours,
@@ -131,81 +136,92 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 	return (
 		<div className="routine">
 			<div className="rt-heading">
-				<h1>Hoje</h1>
+				<h1>Minha rotina</h1>
 				<span className="rt-preview">
-					{hosted ? "Registros da sua conta" : "Prévia com dados fictícios"}
+					{hosted ? "Teste local" : "Simulação"}
 				</span>
 			</div>
-			{!hosted && (
-				<section
-					id="coach"
-					className="rt-coach"
-					aria-labelledby="rt-coach-title"
-				>
-					<div className="rt-coach-heading">
-						<span className="rt-coach-icon">
-							<Sparkles size={21} />
-						</span>
-						<div>
-							<p className="rt-eyebrow">COACH · SIMULAÇÃO</p>
-							<h2 id="rt-coach-title">Como está sua energia hoje?</h2>
-						</div>
-					</div>
-					<div className="rt-energy">
-						<div className="rt-chips">
-							{(["Baixa", "Normal", "Alta"] as const).map((level) => (
-								<button
-									type="button"
-									key={level}
-									data-energy={level.toLowerCase()}
-									aria-pressed={energy === level}
-									onClick={() => setEnergy(level)}
-								>
-									{level}
-								</button>
-							))}
-						</div>
-						<p
-							className="rt-energy-response"
-							data-testid="energy-response"
-							aria-live="polite"
-						>
-							{energy === null
-								? "Escolha como você se sente agora."
-								: energy === "Baixa"
-									? "Energia baixa registrada. Seu check-in fica visível junto do sono e da rotina, sem alterar o treino de exemplo."
-									: energy === "Alta"
-										? "Energia alta registrada. Acompanhe as séries já marcadas e mantenha o registro do seu dia."
-										: "Energia normal registrada. Vamos acompanhar seu dia, um registro por vez."}
-						</p>
-					</div>
-					<div className="rt-chips">
-						{questions.map((item) => (
-							<button
-								type="button"
-								key={item.id}
-								data-question={item.id}
-								aria-pressed={question === item.id}
-								onClick={() => setQuestion(item.id)}
-							>
-								{item.label}
-								<ArrowUpRight size={14} />
-							</button>
+			<section className="rt-overview" aria-label="Resumo do dia">
+				<svg className="rt-lanes" viewBox="0 0 520 260" aria-hidden="true">
+					<g transform="rotate(-52 260 130)" fill="none" stroke="currentColor">
+						{Array.from({ length: 16 }, (_, i) => i * 9).map((offset) => (
+							<rect
+								key={offset}
+								x={-280 + offset}
+								y={-84 + offset}
+								width={730 - offset * 2}
+								height={428 - offset * 2}
+								rx={214 - offset}
+								strokeWidth={offset === 54 ? 4 : 1}
+							/>
 						))}
-					</div>
-					<p
-						className="rt-response"
-						data-testid="coach-response"
-						aria-live="polite"
-					>
-						{response}
+					</g>
+				</svg>
+				<div className="rt-overview-main">
+					<span className="rt-overview-label">TREINO DE EXEMPLO · A</span>
+					<h2>Treino de força</h2>
+					<p>
+						{nextSet
+							? nextSet.name + " · Série " + nextSet.number
+							: "Todas as séries registradas."}
 					</p>
-					<span className="rt-footnote">
-						Respostas locais, sem IA conectada. Nenhuma orientação clínica ou
-						prescrição.
-					</span>
-				</section>
-			)}
+					<a href={nextSet ? "#serie-" + nextSet.id : "#treino"}>
+						{sets.length === 9
+							? "Revisar treino"
+							: sets.length
+								? "Continuar treino"
+								: "Começar treino"}{" "}
+						<ArrowUpRight size={18} />
+					</a>
+				</div>
+				<div className="rt-overview-progress">
+					<div
+						className="rt-progress-ring"
+						style={{ "--progress": `${progress}%` } as CSSProperties}
+					>
+						<div>
+							<strong data-testid="workout-progress" aria-live="polite">
+								{progress}
+								<small>%</small>
+							</strong>
+							<span>do treino</span>
+						</div>
+					</div>
+					<span>{sets.length} de 9 séries</span>
+				</div>
+				<div className="rt-overview-stats">
+					<div>
+						<Utensils size={18} />
+						<strong>
+							{doneMeals.length}
+							<small> / 4</small>
+						</strong>
+						<span>Refeições</span>
+					</div>
+					<div>
+						<Droplets size={18} />
+						<strong>
+							{(totalWater / 1000).toLocaleString("pt-BR")}
+							<small> L</small>
+						</strong>
+						<span>Água</span>
+					</div>
+					<div>
+						<Moon size={18} />
+						<strong>
+							{sleepHours === null ? (
+								"Sem dado"
+							) : (
+								<>
+									{sleepHours}
+									<small> h</small>
+								</>
+							)}
+						</strong>
+						<span>Sono</span>
+					</div>
+				</div>
+			</section>
 			<fieldset
 				disabled={hosted && (daily.busy || !!daily.error)}
 				style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
@@ -223,21 +239,9 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 							</div>
 							<span className="rt-tag">Exemplo A</span>
 						</div>
-						<div className="rt-training-summary">
-							<div>
-								<h3>Treino de força</h3>
-								<p>Toque na série quando concluir.</p>
-							</div>
-							<strong data-testid="workout-progress" aria-live="polite">
-								{progress}
-								<small>%</small>
-							</strong>
-						</div>
-						<progress
-							aria-label="Progresso do treino fictício"
-							value={sets.length}
-							max={9}
-						/>
+						<p className="rt-training-instruction">
+							Toque na série para concluir. Toque de novo para desfazer.
+						</p>
 						<div className="rt-exercises">
 							{exercises.map((exercise, index) => (
 								<div key={exercise.id} className="rt-exercise">
@@ -256,17 +260,20 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 												<button
 													type="button"
 													key={id}
+													id={"serie-" + id}
 													data-set={id}
-													aria-label={`${exercise.name}, série ${number}`}
+													aria-current={nextSet?.id === id ? "step" : undefined}
+													aria-label={`${done ? "Desfazer" : "Concluir"} série ${number}, ${exercise.name}`}
 													aria-pressed={done}
 													onClick={() => toggleSet(id)}
 												>
-													{done ? (
-														<Check size={16} />
-													) : (
-														<span className="rt-set-ring" />
+													<span>
+														{done && <Check size={17} aria-hidden="true" />}
+														Série {number}
+													</span>
+													{(done || nextSet?.id === id) && (
+														<small>{done ? "Desfazer" : "Concluir"}</small>
 													)}
-													Série {number}
 												</button>
 											);
 										})}
@@ -556,6 +563,76 @@ export default function Routine({ hosted = false }: { hosted?: boolean }) {
 							Excluir meus registros
 						</button>
 					)}
+				</section>
+			)}
+			{!hosted && (
+				<section
+					id="coach"
+					className="rt-coach"
+					aria-labelledby="rt-coach-title"
+				>
+					<div className="rt-coach-heading">
+						<span className="rt-coach-icon">
+							<Sparkles size={21} />
+						</span>
+						<div>
+							<p className="rt-eyebrow">COACH · SIMULAÇÃO</p>
+							<h2 id="rt-coach-title">Como está sua energia hoje?</h2>
+						</div>
+					</div>
+					<div className="rt-energy">
+						<div className="rt-chips">
+							{(["Baixa", "Normal", "Alta"] as const).map((level) => (
+								<button
+									type="button"
+									key={level}
+									data-energy={level.toLowerCase()}
+									aria-pressed={energy === level}
+									onClick={() => setEnergy(level)}
+								>
+									{level}
+								</button>
+							))}
+						</div>
+						<p
+							className="rt-energy-response"
+							data-testid="energy-response"
+							aria-live="polite"
+						>
+							{energy === null
+								? "Escolha como você se sente agora."
+								: energy === "Baixa"
+									? "Energia baixa registrada. Seu check-in fica visível junto do sono e da rotina, sem alterar o treino de exemplo."
+									: energy === "Alta"
+										? "Energia alta registrada. Acompanhe as séries já marcadas e mantenha o registro do seu dia."
+										: "Energia normal registrada. Vamos acompanhar seu dia, um registro por vez."}
+						</p>
+					</div>
+					<div className="rt-chips">
+						{questions.map((item) => (
+							<button
+								type="button"
+								key={item.id}
+								data-question={item.id}
+								aria-pressed={question === item.id}
+								onClick={() => setQuestion(item.id)}
+							>
+								{item.label}
+								<ArrowUpRight size={14} />
+							</button>
+						))}
+					</div>
+					<p
+						className="rt-response"
+						data-testid="coach-response"
+						aria-live="polite"
+					>
+						{response}
+					</p>
+					<span className="rt-footnote">
+						Respostas locais, sem IA conectada. Nenhuma orientação clínica ou
+						prescrição.
+					</span>
 				</section>
 			)}
 			<p className="rt-disclaimer">

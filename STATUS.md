@@ -14,6 +14,10 @@ Issue #13, decisão final de 17/12. Claude Haiku 5.5 primeiro, GPT-6 Luna como �
 
 Próxima entrega hospedada: validar destino e permissões e provisionar D1 em homologação. Não usar as configurações de teste para produção. Verificar migrações e restauração, isolamento, cota, privacidade, autenticação em aparelhos físicos, rotina personalizável e fluxo completo antes do beta Lite. A Stripe não bloqueia o Lite. O verificador atual exige SSH e Coolify e precisa de suporte específico a Workers, sem simular uma VPS. O protótipo usa dados simulados. O PR #8 integrou a identidade. O PR #10 validou migrações apenas no Worker local de testes.
 
+## Prévia visual da issue #18
+
+Branch codex/spartan-preview, em avaliação. Entrada, navegação e painel de treino revisados. Chromium local confirmou temas claro e escuro de 320 a 1440 px, acesso à próxima série e revisão no fim do treino. Sem deploy. A cópia no SSD foi interrompida durante a edição em codex/spartan-ui. Preservar eventuais alterações locais e comparar com a prévia antes de sincronizar.
+
 ## Histórico do piloto de instalação independente
 
 - [x] Product scope and architecture documented
