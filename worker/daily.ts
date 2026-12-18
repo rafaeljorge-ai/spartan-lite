@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { parsePlan } from "./plan";
 import { sessionAccount } from "./auth";
 
 type Daily = {
@@ -50,7 +51,7 @@ async function readBody(request: Request): Promise<string | null> {
 			const chunk = await reader.read();
 			if (chunk.done) break;
 			size += chunk.value.byteLength;
-			if (size > 1024) return null;
+			if (size > 4096) return null;
 			text += decoder.decode(chunk.value, { stream: true });
 		}
 		return text + decoder.decode();
@@ -80,7 +81,20 @@ dailyRoutes.get("/", async (c) => {
 	)
 		.bind(c.get("account"))
 		.all();
-	return c.json({ records: rows.results });
+	const plans = await c.env.DB.prepare(
+		"SELECT version,payload FROM routine_plans WHERE account_id = ? ORDER BY version DESC",
+	)
+		.bind(c.get("account"))
+		.all<{ version: number; payload: string }>();
+	const versions = plans.results.map((p) => ({
+		version: p.version,
+		...JSON.parse(p.payload),
+	}));
+	return c.json({
+		records: rows.results,
+		plan: versions[0] ?? null,
+		plans: versions,
+	});
 });
 dailyRoutes.get("/export", async (c) => {
 	const rows = await c.env.DB.prepare(
@@ -92,7 +106,47 @@ dailyRoutes.get("/export", async (c) => {
 		"Content-Disposition",
 		'attachment; filename="spartan-records.json"',
 	);
-	return c.json({ version: 1, records: rows.results });
+	const plans = await c.env.DB.prepare(
+		"SELECT version,payload,created_at FROM routine_plans WHERE account_id = ? ORDER BY version",
+	)
+		.bind(c.get("account"))
+		.all();
+	return c.json({ version: 2, records: rows.results, plans: plans.results });
+});
+dailyRoutes.put("/plan", async (c) => {
+	const text = await readBody(c.req.raw);
+	if (text === null) return c.json({ error: "size" }, 413);
+	let body: Record<string, unknown>;
+	try {
+		body = JSON.parse(text!);
+	} catch {
+		return c.json({ error: "invalid" }, 400);
+	}
+	if (
+		!body ||
+		typeof body !== "object" ||
+		Object.keys(body).sort().join(",") !== "plan,version" ||
+		!Number.isInteger(body.version) ||
+		Number(body.version) < 0
+	)
+		return c.json({ error: "invalid" }, 400);
+	const plan = parsePlan(body.plan);
+	if (!plan) return c.json({ error: "invalid" }, 400);
+	const result = await c.env.DB.prepare(
+		"INSERT INTO routine_plans(account_id,version,payload,created_at) SELECT ?,?,?,? WHERE COALESCE((SELECT MAX(version) FROM routine_plans WHERE account_id = ?),0) = ? AND EXISTS(SELECT 1 FROM auth_accounts WHERE id = ?) ON CONFLICT(account_id,version) DO NOTHING",
+	)
+		.bind(
+			c.get("account"),
+			Number(body.version) + 1,
+			JSON.stringify(plan),
+			Date.now(),
+			c.get("account"),
+			body.version,
+			c.get("account"),
+		)
+		.run();
+	if (result.meta.changes !== 1) return c.json({ error: "conflict" }, 409);
+	return c.json({ saved: true });
 });
 dailyRoutes.post("/", async (c) => {
 	if (Number(c.req.header("Content-Length")) > 1024)
@@ -106,11 +160,19 @@ dailyRoutes.post("/", async (c) => {
 		/* Invalid JSON is rejected. */
 	}
 	if (!value) return c.json({ error: "invalid" }, 400);
-	await c.env.DB.prepare(
-		"INSERT INTO daily_records (account_id,day,kind,item,value) VALUES (?,?,?,?,?) ON CONFLICT(account_id,day,kind,item) DO UPDATE SET value = excluded.value",
+	const written = await c.env.DB.prepare(
+		"INSERT INTO daily_records (account_id,day,kind,item,value) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM auth_accounts WHERE id = ?) ON CONFLICT(account_id,day,kind,item) DO UPDATE SET value = excluded.value",
 	)
-		.bind(c.get("account"), value.day, value.kind, value.item, value.value)
+		.bind(
+			c.get("account"),
+			value.day,
+			value.kind,
+			value.item,
+			value.value,
+			c.get("account"),
+		)
 		.run();
+	if (written.meta.changes !== 1) return c.json({ error: "account" }, 409);
 	return c.json({ saved: true });
 });
 dailyRoutes.delete("/", async (c) => {
@@ -128,8 +190,13 @@ dailyRoutes.delete("/", async (c) => {
 		body.confirmation !== "EXCLUIR"
 	)
 		return c.json({ error: "confirmation" }, 400);
-	await c.env.DB.prepare("DELETE FROM daily_records WHERE account_id = ?")
-		.bind(c.get("account"))
-		.run();
+	await c.env.DB.batch([
+		c.env.DB.prepare("DELETE FROM daily_records WHERE account_id = ?").bind(
+			c.get("account"),
+		),
+		c.env.DB.prepare("DELETE FROM routine_plans WHERE account_id = ?").bind(
+			c.get("account"),
+		),
+	]);
 	return c.json({ deleted: true });
 });

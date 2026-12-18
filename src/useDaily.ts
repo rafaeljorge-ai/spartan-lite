@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import type { Plan } from "../worker/plan";
 type Row = { day: string; kind: string; item: string; value: number };
 const today = () => {
 	const date = new Date();
@@ -10,6 +11,8 @@ const today = () => {
 	].join("-");
 };
 export function useDaily(hosted: boolean) {
+	const [plan, setPlan] = useState<(Plan & { version: number }) | null>(null);
+	const [plans, setPlans] = useState<(Plan & { version: number })[]>([]);
 	const [rows, setRows] = useState<Row[]>([]);
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(hosted);
@@ -20,8 +23,14 @@ export function useDaily(hosted: boolean) {
 			cache: "no-store",
 		});
 		if (!response.ok) throw new Error("load");
-		const data = (await response.json()) as { records: Row[] };
+		const data = (await response.json()) as {
+			records: Row[];
+			plans: (Plan & { version: number })[];
+			plan: (Plan & { version: number }) | null;
+		};
 		setRows(data.records);
+		setPlan(data.plan);
+		setPlans(data.plans);
 	}, []);
 	useEffect(() => {
 		if (!hosted) return;
@@ -59,6 +68,27 @@ export function useDaily(hosted: boolean) {
 			setBusy(false);
 		}
 	}
+	async function savePlan(next: Plan) {
+		setBusy(true);
+		setError("");
+		try {
+			const response = await fetch("/api/daily/plan", {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ version: plan?.version ?? 0, plan: next }),
+			});
+			if (!response.ok) throw new Error("save");
+			await refresh();
+			return true;
+		} catch {
+			setError(
+				"Não foi possível salvar o plano. Recarregue e confira a versão antes de tentar novamente.",
+			);
+			return false;
+		} finally {
+			setBusy(false);
+		}
+	}
 	async function erase() {
 		setBusy(true);
 		try {
@@ -76,5 +106,5 @@ export function useDaily(hosted: boolean) {
 		}
 	}
 	const current = rows.filter((row) => row.day === day);
-	return { rows, current, busy, error, write, erase };
+	return { rows, current, busy, error, write, erase, plan, savePlan, plans };
 }
