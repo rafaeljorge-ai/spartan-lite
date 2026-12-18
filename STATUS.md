@@ -1,8 +1,12 @@
 # Spartan | 17/12/2026
 
-[Plano aprovado](docs/superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Rafael aprovou Lite gratuito e Pro por assinatura em uma aplicação Cloudflare. Cobrança exclusivamente Stripe por cartão e Pix Automático. A publicação solicitada em 16/12 continua condicionada à verificação do destino. Sem gasto novo ou cobrança real.
+[Plano aprovado](docs/superpowers/specs/2026-12-16-spartan-lite-pro-product-plan.md). Rafael aprovou Lite gratuito e Pro por assinatura em uma aplicação Cloudflare. Cobrança exclusivamente Stripe por cartão e Pix Automático. [Spartan Lite 0.3.0](https://spartan.mavik-ai-solutions.workers.dev) publicado em Cloudflare Workers e D1. Build c2e4733210d7, PR #21, tag v0.3.0. Sem alteração do plano da Cloudflare, cobrança ou IA.
 
-Destino escolhido em 17/12 para o Lite gratuito, spartan.mavik-ai-solutions.workers.dev. A API confirmou o subdomínio da conta de mavikai.com.br e nenhum Worker chamado spartan. Nome sem reserva, publicação pendente. Preservar o subdomínio compartilhado.
+O gate local passou com 85 testes, compilação, Gitleaks, restauração lógica isolada, migrações, recarga, cota e jornada no Chromium. O GitGuardian passou. O Actions não iniciou por bloqueio de faturamento. A checagem equivalente passou localmente.
+
+Em produção, HTTPS e a API confirmaram o build. A API privada recusou acesso anônimo. Três contas sintéticas em contextos isolados com passkeys virtuais validaram cadastro, login, marcação de séries, recarga, alteração do treino e da meta, água, refeições, sono, exportação, recuperação com revogação da sessão anterior e exclusão. Todas as contas de ensaio foram removidas. Amostra inicial da API de métricas com 42 requisições e zero erros do Worker. Time Travel disponível. Sem alerta dedicado de Workers ativo. Sem restauração do banco real.
+
+O piloto admite 100 contas, 120 alterações diárias por conta em UTC e 250 versões de plano. Cada treino tem três exercícios de três séries. Próximos passos operacionais incluem conferir passkeys em aparelhos físicos, acompanhar consumo, definir alertas e medir retorno após 7 e 30 dias. Não há promessa de gratuidade ilimitada.
 
 Decisão comercial de 17/12. Primeiro o Lite gratuito na Cloudflare, sem IA ou pagamento. Depois o Pro por R$ 9,90 no primeiro mês e R$ 19,90 nas renovações, sem trial. Nenhum plano anual em oferta. A ativação da Stripe fica para a segunda fase.
 
@@ -12,15 +16,13 @@ Em 17/12, a prova local da issue #11 passou com duas contas sintéticas em D1. O
 
 Issue #13, decisão final de 17/12. Claude Haiku 5.5 primeiro, GPT-6 Luna como única contingência via OpenRouter. Cliente interno com 25 testes simulados. A prova D1 local autorizou exatamente 8 de 16 reservas concorrentes com saldo para 8 e apenas 1 de 4 tentativas duplicadas. Janela diária UTC e reservas conservadoras por conta. Sem integração pública, custos reais, chamadas pagas ou homologação de IA. Antes de ativar, validar consentimento, segurança clínica, escopo dos registros, acesso Pro atualizado, retenção, custo efetivo e teto aprovado.
 
-Próxima entrega hospedada: validar destino e permissões e provisionar D1 em homologação. Não usar as configurações de teste para produção. Verificar migrações e restauração, isolamento, cota, privacidade, autenticação em aparelhos físicos, rotina personalizável e fluxo completo antes do beta Lite. A Stripe não bloqueia o Lite. O verificador atual exige SSH e Coolify e precisa de suporte específico a Workers, sem simular uma VPS. O protótipo usa dados simulados. O PR #8 integrou a identidade. O PR #10 validou migrações apenas no Worker local de testes.
+## Autorização da versão 0.3.0, issue #20
 
-## Candidata 0.3.0, issue #20
-
-Rafael em 17/12/2026 autorizou “Mantém esse padrão e arrocha no desenvolvimento até o final e deploya o Spartan Lite na Cloudflare.” Escopo do piloto gratuito em spartan.mavik-ai-solutions.workers.dev, sem Pro e sem gasto novo. Não foi declarado prazo nem revogação. O verificador passou a conferir a zona e o subdomínio de Workers e recusou um destino divergente. Banco spartan-lite-prod criado sem migração destrutiva. Time Travel respondeu. Publicação e jornada remota pendentes de prova.
+Rafael em 17/12/2026 autorizou “Mantém esse padrão e arrocha no desenvolvimento até o final e deploya o Spartan Lite na Cloudflare.” Escopo do piloto gratuito em spartan.mavik-ai-solutions.workers.dev, sem Pro e sem gasto novo. Não foi declarado prazo nem revogação. O verificador passou a conferir a zona e o subdomínio de Workers e recusou um destino divergente. Banco spartan-lite-prod criado sem migração destrutiva. Time Travel respondeu. Publicação e jornada remota verificadas acima.
 
 ## Prévia visual da issue #18
 
-PR #19 integrado em 6dc3e43 após aprovação de Rafael. Entrada, navegação e painel de treino revisados. Chromium local confirmou temas claro e escuro de 320 a 1440 px, acesso à próxima série e revisão no fim do treino. Sem deploy. A cópia anterior à recuperação ficou preservada no stash Spartan UI interrupted SSD before PR 19.
+PR #19 integrado em 6dc3e43 após aprovação de Rafael. Entrada, navegação e painel de treino revisados. Chromium local confirmou temas claro e escuro de 320 a 1440 px, acesso à próxima série e revisão no fim do treino. A cópia anterior à recuperação ficou preservada no stash Spartan UI interrupted SSD before PR 19.
 
 ## Histórico do piloto de instalação independente
 
