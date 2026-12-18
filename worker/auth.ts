@@ -80,6 +80,9 @@ authRoutes.use('*', async (c, next) => {
     const content = await c.req.text()
     if (new TextEncoder().encode(content).byteLength > 32768) return c.body(null, 413)
     // The platform supplies CF-Connecting-IP. Loopback tests share one bucket.
+    await c.env.DB.prepare('DELETE FROM auth_sessions WHERE expires_at <= ?').bind(Date.now()).run()
+    await c.env.DB.prepare('DELETE FROM auth_recovery_intents WHERE challenge IN (SELECT challenge FROM auth_challenges WHERE expires_at <= ?)').bind(Date.now()).run()
+    await c.env.DB.prepare('DELETE FROM auth_challenges WHERE expires_at <= ?').bind(Date.now()).run()
     const ip = c.req.header('cf-connecting-ip') || 'local'
     const bucket = await hash(`${ip}:${Math.floor(Date.now() / 60000)}`)
     const rate = await c.env.DB.prepare(
